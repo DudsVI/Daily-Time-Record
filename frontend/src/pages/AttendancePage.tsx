@@ -12,7 +12,7 @@ import {
   type QuickAction,
 } from '../services/attendance.service'
 import { useAppStore } from '../store/useAppStore'
-import type { Attendance } from '../types/attendance'
+import type { Attendance, AttendanceSource } from '../types/attendance'
 
 const timeSchema = z
   .string()
@@ -199,14 +199,25 @@ function calculateManualRenderedMinutes(
   return Math.max(0, attendanceMinutes - breakMinutes)
 }
 
-function sourceLabel(source: Attendance['source']): string {
+function sourceLabel(source: AttendanceSource): string {
   switch (source) {
     case 'MANUAL':
-      return 'Manual'
+      return 'Manual Entry'
     case 'OCR_IMPORT':
       return 'OCR Import'
     default:
-      return 'Online'
+      return 'Online Attendance'
+  }
+}
+
+function sourceBadgeClass(source: AttendanceSource): string {
+  switch (source) {
+    case 'MANUAL':
+      return 'bg-amber-50 text-amber-800 border border-amber-200'
+    case 'OCR_IMPORT':
+      return 'bg-purple-50 text-purple-800 border border-purple-200'
+    default:
+      return 'bg-blue-50 text-blue-800 border border-blue-200'
   }
 }
 
@@ -222,7 +233,8 @@ export function AttendancePage() {
   )
   const [addingBreakId, setAddingBreakId] = useState<string | null>(null)
   const [editingId, setEditingId] = useState<string | null>(null)
-  const [showAll, setShowAll] = useState(false)
+  const [showAll, setShowAll] = useState(true)
+  const [sourceFilter, setSourceFilter] = useState<'ALL' | AttendanceSource>('ALL')
   const [recordsVersion, setRecordsVersion] = useState(0)
   const attendanceForm = useForm<AttendanceFormInput, unknown, AttendanceFormValues>({
     resolver: zodResolver(attendanceSchema),
@@ -521,6 +533,23 @@ export function AttendancePage() {
     } catch (error) {
       toast.error(getErrorMessage(error))
     }
+  }
+
+  const filteredRecords =
+    sourceFilter === 'ALL'
+      ? records
+      : records.filter((record) => record.source === sourceFilter)
+  const totalFilteredMinutes = filteredRecords.reduce(
+    (total, record) =>
+      record.status === 'PRESENT' ? total + record.renderedMinutes : total,
+    0,
+  )
+  const sourceCounts = {
+    ALL: records.length,
+    ONLINE: records.filter((record) => record.source === 'ONLINE').length,
+    OCR_IMPORT: records.filter((record) => record.source === 'OCR_IMPORT')
+      .length,
+    MANUAL: records.filter((record) => record.source === 'MANUAL').length,
   }
 
   if (!studentId) {
@@ -893,24 +922,71 @@ export function AttendancePage() {
 
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <h2 className="text-lg font-semibold text-slate-950">
-            {showAll ? 'All attendance records' : 'Current month records'}
-          </h2>
+          <div>
+            <h2 className="text-lg font-semibold text-slate-950">
+              {showAll
+                ? 'Combined Attendance History'
+                : 'Current Month Attendance'}
+            </h2>
+            <p className="mt-1 text-sm text-slate-600">
+              Total shown ({filteredRecords.length}{' '}
+              {filteredRecords.length === 1 ? 'record' : 'records'}):{' '}
+              <span className="font-semibold text-slate-900">
+                {formatHoursAndMinutes(totalFilteredMinutes)}
+              </span>
+            </p>
+          </div>
           <button
             type="button"
             className="text-sm font-medium text-blue-600"
             onClick={() => setShowAll((current) => !current)}
           >
-            {showAll ? 'Show current month' : 'Show all records'}
+            {showAll ? 'Show current month only' : 'Show all records'}
           </button>
         </div>
+
+        <div className="mt-4 flex flex-wrap gap-2">
+          {(
+            [
+              { value: 'ALL', label: `All (${sourceCounts.ALL})` },
+              {
+                value: 'ONLINE',
+                label: `Online Attendance (${sourceCounts.ONLINE})`,
+              },
+              {
+                value: 'OCR_IMPORT',
+                label: `OCR Import (${sourceCounts.OCR_IMPORT})`,
+              },
+              {
+                value: 'MANUAL',
+                label: `Manual Entry (${sourceCounts.MANUAL})`,
+              },
+            ] as const
+          ).map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setSourceFilter(option.value)}
+              className={`rounded-full px-3 py-1.5 text-xs font-semibold transition ${
+                sourceFilter === option.value
+                  ? 'bg-slate-900 text-white'
+                  : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {option.label}
+            </button>
+          ))}
+        </div>
+
         <div className="mt-4 space-y-4">
-          {records.length === 0 && (
+          {filteredRecords.length === 0 && (
             <p className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
-              No attendance records for this month.
+              {showAll
+                ? 'No attendance records match this filter.'
+                : 'No attendance records for this month.'}
             </p>
           )}
-          {records.map((record) => (
+          {filteredRecords.map((record) => (
             <article
               key={record.id}
               className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
@@ -923,9 +999,18 @@ export function AttendancePage() {
                   <p className="mt-1 text-sm text-slate-600">
                     {record.status} · {formatTime(record.timeIn)}–
                     {formatTime(record.timeOut)} ·{' '}
-                    {record.renderedMinutes} minutes
+                    {formatHoursAndMinutes(record.renderedMinutes)}
                   </p>
-                  <span className="mt-2 inline-flex rounded-full bg-slate-100 px-2.5 py-1 text-xs font-medium text-slate-600">
+                  {record.remarks && (
+                    <p className="mt-1 text-xs text-slate-500">
+                      Remarks: {record.remarks}
+                    </p>
+                  )}
+                  <span
+                    className={`mt-2 inline-flex rounded-full px-2.5 py-1 text-xs font-medium ${sourceBadgeClass(
+                      record.source,
+                    )}`}
+                  >
                     {sourceLabel(record.source)}
                   </span>
                 </div>

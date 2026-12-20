@@ -132,6 +132,7 @@ export const reportService = {
         timeIn: attendance.timeIn ? formatTime(attendance.timeIn) : null,
         timeOut: attendance.timeOut ? formatTime(attendance.timeOut) : null,
         status: attendance.status,
+        source: attendance.source,
         remarks: attendance.remarks,
         breaks: attendance.breaks.map((breakRecord) => ({
           breakStart: formatTime(breakRecord.breakStart),

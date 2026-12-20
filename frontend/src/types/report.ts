@@ -1,8 +1,11 @@
+import type { AttendanceSource } from './attendance'
+
 export type ReportAttendance = {
   workDate: string
   timeIn: string | null
   timeOut: string | null
   status: string
+  source?: AttendanceSource
   remarks: string | null
   breaks: Array<{
     breakStart: string
