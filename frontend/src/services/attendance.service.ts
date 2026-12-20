@@ -22,15 +22,19 @@ export type BreakInput = {
   breakEnd: string
 }
 
+export type QuickAction =
+  | 'TIME_IN'
+  | 'BREAK_START'
+  | 'BREAK_END'
+  | 'TIME_OUT'
+
 export type QuickActionResult = {
   attendance: Attendance
   changed: boolean
 }
 
 export const attendanceService = {
-  async quickAction(
-    action: 'TIME_IN' | 'TIME_OUT',
-  ): Promise<QuickActionResult> {
+  async quickAction(action: QuickAction): Promise<QuickActionResult> {
     const response = await api.post<QuickActionResult>(
       '/attendance/quick-action',
       { action },

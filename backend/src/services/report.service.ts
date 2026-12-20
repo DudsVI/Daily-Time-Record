@@ -135,7 +135,7 @@ export const reportService = {
         remarks: attendance.remarks,
         breaks: attendance.breaks.map((breakRecord) => ({
           breakStart: formatTime(breakRecord.breakStart),
-          breakEnd: formatTime(breakRecord.breakEnd),
+          breakEnd: breakRecord.breakEnd ? formatTime(breakRecord.breakEnd) : "",
           durationMinutes: breakRecord.durationMinutes,
         })),
         breakDurationMinutes: attendance.breaks.reduce(

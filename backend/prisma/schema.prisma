@@ -124,7 +124,7 @@ model BreakRecord {
   id              String     @id @default(uuid()) @db.Uuid
   attendanceId    String     @map("attendance_id") @db.Uuid
   breakStart      DateTime   @map("break_start") @db.Time(6)
-  breakEnd        DateTime   @map("break_end") @db.Time(6)
+  breakEnd        DateTime?  @map("break_end") @db.Time(6)
   durationMinutes Int        @map("duration_minutes")
   userId          String     @map("user_id") @db.Uuid
   attendance      Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)

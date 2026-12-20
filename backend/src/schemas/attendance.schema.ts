@@ -122,7 +122,7 @@ export const attendanceIdSchema = z.object({
 
 export const attendanceQuickActionSchema = z
   .object({
-    action: z.enum(["TIME_IN", "TIME_OUT"]),
+    action: z.enum(["TIME_IN", "BREAK_START", "BREAK_END", "TIME_OUT"]),
   })
   .strict();
 

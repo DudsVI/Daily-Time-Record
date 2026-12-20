@@ -11,7 +11,7 @@ export type BreakRecord = {
   id: string
   attendanceId: string
   breakStart: string
-  breakEnd: string
+  breakEnd: string | null
   durationMinutes: number
 }
 

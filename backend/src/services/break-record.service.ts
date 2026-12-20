@@ -66,6 +66,7 @@ function validateBreak(
   const overlaps = attendance.breaks.some(
     (record) =>
       record.id !== excludedBreakId &&
+      record.breakEnd !== null &&
       breakStart < record.breakEnd &&
       breakEnd > record.breakStart,
   );
@@ -179,6 +180,10 @@ export const breakRecordService = {
       ? timeToDate(input.breakEnd)
       : current.breakEnd;
 
+    if (!breakEnd) {
+      throw new AppError(400, "Break end time is required");
+    }
+
     validateBreak(
       current.attendance,
       breakStart,
@@ -233,6 +238,13 @@ export const breakRecordService = {
 
     if (!current) {
       throw new AppError(404, "Break record not found");
+    }
+
+    if (current.attendance.status !== "PRESENT") {
+      await prisma.breakRecord.delete({
+        where: { id },
+      });
+      return;
     }
 
     const breakMinutes = current.attendance.breaks.reduce(

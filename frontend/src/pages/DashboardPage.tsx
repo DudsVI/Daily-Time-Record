@@ -1,29 +1,32 @@
-import { Building2, CalendarCheck, FileText } from 'lucide-react'
+import { Building2, CalendarCheck, FileText, UserRound } from 'lucide-react'
+import { Link } from 'react-router-dom'
 
 const quickActions = [
   {
     title: 'Student Profile',
     description: 'Add your personal and school information.',
+    to: '/profile',
     icon: UserRound,
   },
   {
     title: 'Daily Attendance',
-    description: 'Record time-in, time-out, and breaks.',
+    description: 'Record time-in, breaks, and time-out.',
+    to: '/attendance',
     icon: CalendarCheck,
   },
   {
     title: 'Company Information',
     description: 'Add your OJT company and head.',
+    to: '/company',
     icon: Building2,
   },
   {
     title: 'DTR Report',
     description: 'Generate a report for a selected month.',
+    to: '/reports/generate',
     icon: FileText,
   },
 ] as const
-
-import { UserRound } from 'lucide-react'
 
 export function DashboardPage() {
   return (
@@ -40,10 +43,11 @@ export function DashboardPage() {
       </div>
 
       <section className="mt-8 grid gap-4 sm:grid-cols-2">
-        {quickActions.map(({ title, description, icon: Icon }) => (
-          <article
+        {quickActions.map(({ title, description, to, icon: Icon }) => (
+          <Link
             key={title}
-            className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            to={to}
+            className="block rounded-xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-blue-300 hover:bg-blue-50/40"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-blue-50 text-blue-600">
               <Icon size={20} />
@@ -54,7 +58,7 @@ export function DashboardPage() {
             <p className="mt-2 text-sm leading-6 text-slate-600">
               {description}
             </p>
-          </article>
+          </Link>
         ))}
       </section>
     </div>

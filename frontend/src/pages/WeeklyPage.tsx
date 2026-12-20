@@ -5,7 +5,14 @@ import { summaryService } from '../services/summary.service'
 import { useAppStore } from '../store/useAppStore'
 import type { WeeklySummary } from '../types/summary'
 
-const today = new Date().toISOString().slice(0, 10)
+function getLocalDateString(date = new Date()): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+const today = getLocalDateString()
 
 function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError<{ error?: string }>(error)) {

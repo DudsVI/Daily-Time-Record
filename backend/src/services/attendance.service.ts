@@ -282,9 +282,21 @@ export const attendanceService = {
         workDate,
       },
       include: {
-        breaks: true,
+        breaks: {
+          orderBy: {
+            breakStart: "asc",
+          },
+        },
       },
     });
+
+    const breaksInclude = {
+      breaks: {
+        orderBy: {
+          breakStart: "asc" as const,
+        },
+      },
+    };
 
     if (input.action === "TIME_IN") {
       if (existing?.timeIn) {
@@ -310,9 +322,7 @@ export const attendanceService = {
             source: "ONLINE",
             renderedMinutes: 0,
           },
-          include: {
-            breaks: true,
-          },
+          include: breaksInclude,
         });
 
         return {
@@ -332,9 +342,140 @@ export const attendanceService = {
           source: "ONLINE",
           renderedMinutes: 0,
         },
-        include: {
-          breaks: true,
+        include: breaksInclude,
+      });
+
+      return {
+        attendance,
+        changed: true,
+      };
+    }
+
+    if (input.action === "BREAK_START") {
+      if (!existing?.timeIn) {
+        throw new AppError(
+          400,
+          "Record Time In before starting a break",
+        );
+      }
+
+      if (existing.timeOut) {
+        throw new AppError(
+          400,
+          "Cannot start a break after recording Time Out",
+        );
+      }
+
+      const openBreak = existing.breaks.find(
+        (record) => record.breakEnd === null,
+      );
+
+      if (openBreak) {
+        return {
+          attendance: existing,
+          changed: false,
+        };
+      }
+
+      const breakStart = timeToDate(current.time);
+
+      if (breakStart < existing.timeIn) {
+        throw new AppError(
+          400,
+          "Break cannot start earlier than Time In",
+        );
+      }
+
+      const overlapsCompleted = existing.breaks.some(
+        (record) => record.breakEnd !== null && breakStart < record.breakEnd,
+      );
+
+      if (overlapsCompleted) {
+        throw new AppError(
+          409,
+          "Wait a moment before starting another break",
+        );
+      }
+
+      await prisma.breakRecord.create({
+        data: {
+          attendanceId: existing.id,
+          userId,
+          breakStart,
+          breakEnd: null,
+          durationMinutes: 0,
         },
+      });
+
+      const attendance = await prisma.attendance.findUniqueOrThrow({
+        where: { id: existing.id },
+        include: breaksInclude,
+      });
+
+      return {
+        attendance,
+        changed: true,
+      };
+    }
+
+    if (input.action === "BREAK_END") {
+      if (!existing?.timeIn) {
+        throw new AppError(
+          400,
+          "Record Time In before ending a break",
+        );
+      }
+
+      if (existing.timeOut) {
+        return {
+          attendance: existing,
+          changed: false,
+        };
+      }
+
+      const openBreak = existing.breaks.find(
+        (record) => record.breakEnd === null,
+      );
+
+      if (!openBreak) {
+        if (existing.breaks.length > 0) {
+          return {
+            attendance: existing,
+            changed: false,
+          };
+        }
+
+        throw new AppError(
+          400,
+          "Start a break before recording Break End",
+        );
+      }
+
+      const breakEnd = timeToDate(current.time);
+
+      if (breakEnd < openBreak.breakStart) {
+        throw new AppError(
+          400,
+          "Break end cannot be earlier than break start",
+        );
+      }
+
+      const durationMinutes = Math.max(
+        0,
+        dateToMinutes(breakEnd) - dateToMinutes(openBreak.breakStart),
+      );
+
+      await prisma.breakRecord.update({
+        where: { id: openBreak.id },
+        data: {
+          breakEnd,
+          durationMinutes,
+        },
+      });
+
+      const attendance = await prisma.attendance.findUniqueOrThrow({
+        where: { id: existing.id },
+        include: breaksInclude,
       });
 
       return {
@@ -357,7 +498,22 @@ export const attendanceService = {
       };
     }
 
+    if (existing.breaks.some((record) => record.breakEnd === null)) {
+      throw new AppError(
+        400,
+        "End your active break before recording Time Out",
+      );
+    }
+
     const timeOut = timeToDate(current.time);
+
+    if (timeOut <= existing.timeIn) {
+      throw new AppError(
+        400,
+        "Time Out must be later than Time In",
+      );
+    }
+
     const breakMinutes = existing.breaks.reduce(
       (total, record) => total + record.durationMinutes,
       0,
@@ -375,9 +531,7 @@ export const attendanceService = {
         status: "PRESENT",
         renderedMinutes,
       },
-      include: {
-        breaks: true,
-      },
+      include: breaksInclude,
     });
 
     return {

@@ -9,6 +9,7 @@ import {
   attendanceService,
   type AttendanceInput,
   type BreakInput,
+  type QuickAction,
 } from '../services/attendance.service'
 import { useAppStore } from '../store/useAppStore'
 import type { Attendance } from '../types/attendance'
@@ -109,7 +110,14 @@ type ManualAttendanceFormValues = z.infer<
   typeof manualAttendanceSchema
 >
 
-const today = new Date().toISOString().slice(0, 10)
+function getLocalDateString(date = new Date()): string {
+  const year = date.getFullYear()
+  const month = String(date.getMonth() + 1).padStart(2, '0')
+  const day = String(date.getDate()).padStart(2, '0')
+  return `${year}-${month}-${day}`
+}
+
+const today = getLocalDateString()
 
 function getErrorMessage(error: unknown): string {
   if (axios.isAxiosError<{ error?: string }>(error)) {
@@ -138,6 +146,11 @@ function formatTime(value: string | null): string {
   }
 
   return value.slice(11, 16)
+}
+
+function formatHoursAndMinutes(totalMinutes: number): string {
+  const hours = (totalMinutes / 60).toFixed(2)
+  return `${hours} hrs (${totalMinutes} min)`
 }
 
 function minutesFromTime(value?: string): number {
@@ -184,7 +197,10 @@ export function AttendancePage() {
   const [loadedStudentId, setLoadedStudentId] = useState<string | null>(
     null,
   )
-  const [currentTime, setCurrentTime] = useState<Date | null>(null)
+  const [currentTime, setCurrentTime] = useState<Date>(() => new Date())
+  const [quickActionBusy, setQuickActionBusy] = useState<QuickAction | null>(
+    null,
+  )
   const [addingBreakId, setAddingBreakId] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
   const attendanceForm = useForm<AttendanceFormValues>({
@@ -210,8 +226,7 @@ export function AttendancePage() {
     calculateManualRenderedMinutes(manualValues)
 
   useEffect(() => {
-    const updateTime = () => setCurrentTime(new Date())
-    const interval = window.setInterval(updateTime, 60_000)
+    const interval = window.setInterval(() => setCurrentTime(new Date()), 1000)
 
     return () => window.clearInterval(interval)
   }, [])
@@ -249,7 +264,26 @@ export function AttendancePage() {
 
   const loading = studentId !== null && loadedStudentId !== studentId
 
-  async function onQuickAction(action: 'TIME_IN' | 'TIME_OUT') {
+  const todayDate = getLocalDateString(currentTime)
+  const todayRecord =
+    records.find((record) => record.workDate.slice(0, 10) === todayDate) ?? null
+  const activeBreak =
+    todayRecord?.breaks.find((record) => record.breakEnd === null) ?? null
+  const hasTimedIn = Boolean(todayRecord?.timeIn)
+  const hasTimedOut = Boolean(todayRecord?.timeOut)
+  const completedBreakMinutes =
+    todayRecord?.breaks.reduce(
+      (total, record) => total + record.durationMinutes,
+      0,
+    ) ?? 0
+
+  async function onQuickAction(action: QuickAction) {
+    if (quickActionBusy) {
+      return
+    }
+
+    setQuickActionBusy(action)
+
     try {
       const result = await attendanceService.quickAction(action)
       setRecords((current) => {
@@ -262,22 +296,34 @@ export function AttendancePage() {
         )
       })
 
-      if (result.changed) {
-        toast.success(
-          action === 'TIME_IN'
-            ? 'Time-in recorded'
-            : 'Time-out recorded',
-        )
-      } else {
-        toast.info(
-          action === 'TIME_IN'
-            ? 'Time-in was already recorded'
-            : 'Time-out was already recorded',
-        )
+      const labels: Record<QuickAction, { done: string; already: string }> = {
+        TIME_IN: {
+          done: 'Time-in recorded',
+          already: 'Time-in was already recorded',
+        },
+        BREAK_START: {
+          done: 'Break started',
+          already: 'Break is already in progress',
+        },
+        BREAK_END: {
+          done: 'Break ended',
+          already: 'Break was already ended',
+        },
+        TIME_OUT: {
+          done: 'Time-out recorded',
+          already: 'Time-out was already recorded',
+        },
       }
 
+      if (result.changed) {
+        toast.success(labels[action].done)
+      } else {
+        toast.info(labels[action].already)
+      }
     } catch (error) {
       toast.error(getErrorMessage(error))
+    } finally {
+      setQuickActionBusy(null)
     }
   }
 
@@ -433,30 +479,88 @@ export function AttendancePage() {
             </p>
           </div>
           <p className="text-sm font-medium text-slate-500">
-            {currentTime
-              ? currentTime.toLocaleString()
-              : 'Loading current time...'}
+            {currentTime.toLocaleString()}
           </p>
         </div>
-        <div className="mt-5 grid gap-3 sm:grid-cols-2">
+
+        <div className="mt-4 rounded-lg bg-slate-50 px-4 py-3 text-sm">
+          {!hasTimedIn && (
+            <p className="font-medium text-slate-700">
+              Today ({todayDate}): Not timed in yet.
+            </p>
+          )}
+          {hasTimedIn && !hasTimedOut && !activeBreak && (
+            <p className="font-medium text-blue-700">
+              Working · Timed in at {formatTime(todayRecord?.timeIn ?? null)}
+              {completedBreakMinutes > 0
+                ? ` · Total break: ${completedBreakMinutes} min`
+                : ''}
+            </p>
+          )}
+          {hasTimedIn && !hasTimedOut && activeBreak && (
+            <p className="font-medium text-amber-700">
+              On break since {formatTime(activeBreak.breakStart)} · Timed in at{' '}
+              {formatTime(todayRecord?.timeIn ?? null)}
+            </p>
+          )}
+          {hasTimedOut && todayRecord && (
+            <p className="font-medium text-emerald-700">
+              Completed · {formatTime(todayRecord.timeIn)}–
+              {formatTime(todayRecord.timeOut)} · Break: {completedBreakMinutes}{' '}
+              min · Rendered:{' '}
+              {formatHoursAndMinutes(todayRecord.renderedMinutes)}
+            </p>
+          )}
+        </div>
+
+        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
           <button
             type="button"
-            className="rounded-xl bg-blue-600 px-5 py-4 text-base font-semibold text-white hover:bg-blue-700"
+            disabled={hasTimedIn || quickActionBusy !== null}
+            className="min-h-12 rounded-xl bg-blue-600 px-5 py-4 text-base font-semibold text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => void onQuickAction('TIME_IN')}
           >
-            Time In Now
+            {quickActionBusy === 'TIME_IN' ? 'Recording...' : 'Time In Now'}
           </button>
           <button
             type="button"
-            className="rounded-xl bg-slate-900 px-5 py-4 text-base font-semibold text-white hover:bg-slate-800"
+            disabled={
+              !hasTimedIn ||
+              hasTimedOut ||
+              Boolean(activeBreak) ||
+              quickActionBusy !== null
+            }
+            className="min-h-12 rounded-xl bg-slate-900 px-5 py-4 text-base font-semibold text-white transition hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50"
             onClick={() => void onQuickAction('TIME_OUT')}
           >
-            Time Out Now
+            {quickActionBusy === 'TIME_OUT' ? 'Recording...' : 'Time Out Now'}
+          </button>
+          <button
+            type="button"
+            disabled={
+              !hasTimedIn ||
+              hasTimedOut ||
+              Boolean(activeBreak) ||
+              quickActionBusy !== null
+            }
+            className="min-h-12 rounded-xl bg-amber-600 px-5 py-4 text-base font-semibold text-white transition hover:bg-amber-700 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => void onQuickAction('BREAK_START')}
+          >
+            {quickActionBusy === 'BREAK_START' ? 'Starting...' : 'Break Start'}
+          </button>
+          <button
+            type="button"
+            disabled={!activeBreak || hasTimedOut || quickActionBusy !== null}
+            className="min-h-12 rounded-xl bg-emerald-600 px-5 py-4 text-base font-semibold text-white transition hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+            onClick={() => void onQuickAction('BREAK_END')}
+          >
+            {quickActionBusy === 'BREAK_END' ? 'Ending...' : 'Break End'}
           </button>
         </div>
         <p className="mt-4 text-xs leading-5 text-slate-500">
-          After Time Out, use Add Break to enter break start and break end
-          times for the same day.
+          Tap Break Start and Break End during your shift to deduct break time
+          automatically when you Time Out. You can also adjust breaks later with
+          Add break.
         </p>
       </section>
 
@@ -713,8 +817,9 @@ export function AttendancePage() {
                   >
                     <span>
                       {formatTime(breakRecord.breakStart)}–
-                      {formatTime(breakRecord.breakEnd)} ·{' '}
-                      {breakRecord.durationMinutes} minutes
+                      {breakRecord.breakEnd
+                        ? `${formatTime(breakRecord.breakEnd)} · ${breakRecord.durationMinutes} minutes`
+                        : 'In progress'}
                     </span>
                     <button
                       type="button"
