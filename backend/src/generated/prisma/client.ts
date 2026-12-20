@@ -31,8 +31,8 @@ export * from "./enums.js"
  * const prisma = new PrismaClient({
  *   adapter: new PrismaPg({ connectionString: process.env.DATABASE_URL })
  * })
- * // Fetch zero or more Students
- * const students = await prisma.student.findMany()
+ * // Fetch zero or more AppUsers
+ * const appUsers = await prisma.appUser.findMany()
  * ```
  * 
  * Read more in our [docs](https://pris.ly/d/client).
@@ -41,6 +41,16 @@ export const PrismaClient = $Class.getPrismaClientClass()
 export type PrismaClient<LogOpts extends Prisma.LogLevel = never, OmitOpts extends Prisma.PrismaClientOptions["omit"] = Prisma.PrismaClientOptions["omit"], ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = $Class.PrismaClient<LogOpts, OmitOpts, ExtArgs>
 export { Prisma }
 
+/**
+ * Model AppUser
+ * 
+ */
+export type AppUser = Prisma.AppUserModel
+/**
+ * Model AppConfig
+ * 
+ */
+export type AppConfig = Prisma.AppConfigModel
 /**
  * Model Student
  * 
@@ -66,6 +76,11 @@ export type BreakRecord = Prisma.BreakRecordModel
  * 
  */
 export type DtrReport = Prisma.DtrReportModel
+/**
+ * Model Document
+ * 
+ */
+export type Document = Prisma.DocumentModel
 /**
  * Model SystemSettings
  * 

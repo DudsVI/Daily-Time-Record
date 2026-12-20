@@ -5,6 +5,7 @@ import type {
   AttendanceUpdateInput,
 } from "../schemas/attendance.schema.js";
 import { attendanceService } from "../services/attendance.service.js";
+import { getAuthUserId } from "../utils/auth.js";
 import { getStringParam } from "../utils/request.js";
 
 export const attendanceController = {
@@ -14,8 +15,10 @@ export const attendanceController = {
     next: NextFunction,
   ): Promise<void> {
     try {
+      const userId = getAuthUserId(request);
       const attendance = await attendanceService.create(
         request.body as AttendanceCreateInput,
+        userId,
       );
       response.status(201).json(attendance);
     } catch (error) {
@@ -29,8 +32,10 @@ export const attendanceController = {
     next: NextFunction,
   ): Promise<void> {
     try {
+      const userId = getAuthUserId(request);
       const attendance = await attendanceService.findMany(
         request.query as AttendanceQueryInput,
+        userId,
       );
       response.status(200).json(attendance);
     } catch (error) {
@@ -45,7 +50,8 @@ export const attendanceController = {
   ): Promise<void> {
     try {
       const id = getStringParam(request, "id");
-      const attendance = await attendanceService.findById(id);
+      const userId = getAuthUserId(request);
+      const attendance = await attendanceService.findById(id, userId);
       response.status(200).json(attendance);
     } catch (error) {
       next(error);
@@ -59,8 +65,10 @@ export const attendanceController = {
   ): Promise<void> {
     try {
       const id = getStringParam(request, "id");
+      const userId = getAuthUserId(request);
       const attendance = await attendanceService.update(
         id,
+        userId,
         request.body as AttendanceUpdateInput,
       );
       response.status(200).json(attendance);
@@ -76,7 +84,8 @@ export const attendanceController = {
   ): Promise<void> {
     try {
       const id = getStringParam(request, "id");
-      await attendanceService.delete(id);
+      const userId = getAuthUserId(request);
+      await attendanceService.delete(id, userId);
       response.status(204).send();
     } catch (error) {
       next(error);

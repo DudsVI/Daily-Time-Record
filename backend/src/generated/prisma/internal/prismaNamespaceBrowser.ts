@@ -51,11 +51,14 @@ export const AnyNull = runtime.AnyNull
 
 
 export const ModelName = {
+  AppUser: 'AppUser',
+  AppConfig: 'AppConfig',
   Student: 'Student',
   Company: 'Company',
   Attendance: 'Attendance',
   BreakRecord: 'BreakRecord',
   DtrReport: 'DtrReport',
+  Document: 'Document',
   SystemSettings: 'SystemSettings'
 } as const
 
@@ -75,6 +78,29 @@ export const TransactionIsolationLevel = runtime.makeStrictEnum({
 export type TransactionIsolationLevel = (typeof TransactionIsolationLevel)[keyof typeof TransactionIsolationLevel]
 
 
+export const AppUserScalarFieldEnum = {
+  id: 'id',
+  email: 'email',
+  displayName: 'displayName',
+  isActive: 'isActive',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppUserScalarFieldEnum = (typeof AppUserScalarFieldEnum)[keyof typeof AppUserScalarFieldEnum]
+
+
+export const AppConfigScalarFieldEnum = {
+  id: 'id',
+  maxUsers: 'maxUsers',
+  setupComplete: 'setupComplete',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type AppConfigScalarFieldEnum = (typeof AppConfigScalarFieldEnum)[keyof typeof AppConfigScalarFieldEnum]
+
+
 export const StudentScalarFieldEnum = {
   id: 'id',
   fullName: 'fullName',
@@ -82,6 +108,7 @@ export const StudentScalarFieldEnum = {
   courseSection: 'courseSection',
   schoolName: 'schoolName',
   requiredOjtHours: 'requiredOjtHours',
+  userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -95,6 +122,7 @@ export const CompanyScalarFieldEnum = {
   companyName: 'companyName',
   department: 'department',
   supervisorName: 'supervisorName',
+  userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -111,6 +139,7 @@ export const AttendanceScalarFieldEnum = {
   status: 'status',
   renderedMinutes: 'renderedMinutes',
   remarks: 'remarks',
+  userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -123,7 +152,8 @@ export const BreakRecordScalarFieldEnum = {
   attendanceId: 'attendanceId',
   breakStart: 'breakStart',
   breakEnd: 'breakEnd',
-  durationMinutes: 'durationMinutes'
+  durationMinutes: 'durationMinutes',
+  userId: 'userId'
 } as const
 
 export type BreakRecordScalarFieldEnum = (typeof BreakRecordScalarFieldEnum)[keyof typeof BreakRecordScalarFieldEnum]
@@ -138,10 +168,26 @@ export const DtrReportScalarFieldEnum = {
   reportingPeriodEnd: 'reportingPeriodEnd',
   totalRenderedMinutes: 'totalRenderedMinutes',
   reportSnapshot: 'reportSnapshot',
+  userId: 'userId',
   generatedAt: 'generatedAt'
 } as const
 
 export type DtrReportScalarFieldEnum = (typeof DtrReportScalarFieldEnum)[keyof typeof DtrReportScalarFieldEnum]
+
+
+export const DocumentScalarFieldEnum = {
+  id: 'id',
+  userId: 'userId',
+  reportId: 'reportId',
+  storagePath: 'storagePath',
+  fileName: 'fileName',
+  mimeType: 'mimeType',
+  sizeBytes: 'sizeBytes',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type DocumentScalarFieldEnum = (typeof DocumentScalarFieldEnum)[keyof typeof DocumentScalarFieldEnum]
 
 
 export const SystemSettingsScalarFieldEnum = {
@@ -150,6 +196,7 @@ export const SystemSettingsScalarFieldEnum = {
   certificationText: 'certificationText',
   paperSize: 'paperSize',
   weeklyStartDay: 'weeklyStartDay',
+  userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const

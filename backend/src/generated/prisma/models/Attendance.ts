@@ -43,6 +43,7 @@ export type AttendanceMinAggregateOutputType = {
   status: $Enums.AttendanceStatus | null
   renderedMinutes: number | null
   remarks: string | null
+  userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -56,6 +57,7 @@ export type AttendanceMaxAggregateOutputType = {
   status: $Enums.AttendanceStatus | null
   renderedMinutes: number | null
   remarks: string | null
+  userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -69,6 +71,7 @@ export type AttendanceCountAggregateOutputType = {
   status: number
   renderedMinutes: number
   remarks: number
+  userId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -92,6 +95,7 @@ export type AttendanceMinAggregateInputType = {
   status?: true
   renderedMinutes?: true
   remarks?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -105,6 +109,7 @@ export type AttendanceMaxAggregateInputType = {
   status?: true
   renderedMinutes?: true
   remarks?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -118,6 +123,7 @@ export type AttendanceCountAggregateInputType = {
   status?: true
   renderedMinutes?: true
   remarks?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -218,6 +224,7 @@ export type AttendanceGroupByOutputType = {
   status: $Enums.AttendanceStatus
   renderedMinutes: number
   remarks: string | null
+  userId: string
   createdAt: Date
   updatedAt: Date
   _count: AttendanceCountAggregateOutputType | null
@@ -254,10 +261,12 @@ export type AttendanceWhereInput = {
   status?: Prisma.EnumAttendanceStatusFilter<"Attendance"> | $Enums.AttendanceStatus
   renderedMinutes?: Prisma.IntFilter<"Attendance"> | number
   remarks?: Prisma.StringNullableFilter<"Attendance"> | string | null
+  userId?: Prisma.UuidFilter<"Attendance"> | string
   createdAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   breaks?: Prisma.BreakRecordListRelationFilter
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
 }
 
 export type AttendanceOrderByWithRelationInput = {
@@ -269,15 +278,18 @@ export type AttendanceOrderByWithRelationInput = {
   status?: Prisma.SortOrder
   renderedMinutes?: Prisma.SortOrder
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   student?: Prisma.StudentOrderByWithRelationInput
   breaks?: Prisma.BreakRecordOrderByRelationAggregateInput
+  user?: Prisma.AppUserOrderByWithRelationInput
 }
 
 export type AttendanceWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   studentId_workDate?: Prisma.AttendanceStudentIdWorkDateCompoundUniqueInput
+  userId_workDate?: Prisma.AttendanceUserIdWorkDateCompoundUniqueInput
   AND?: Prisma.AttendanceWhereInput | Prisma.AttendanceWhereInput[]
   OR?: Prisma.AttendanceWhereInput[]
   NOT?: Prisma.AttendanceWhereInput | Prisma.AttendanceWhereInput[]
@@ -288,11 +300,13 @@ export type AttendanceWhereUniqueInput = Prisma.AtLeast<{
   status?: Prisma.EnumAttendanceStatusFilter<"Attendance"> | $Enums.AttendanceStatus
   renderedMinutes?: Prisma.IntFilter<"Attendance"> | number
   remarks?: Prisma.StringNullableFilter<"Attendance"> | string | null
+  userId?: Prisma.UuidFilter<"Attendance"> | string
   createdAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
   breaks?: Prisma.BreakRecordListRelationFilter
-}, "id" | "studentId_workDate">
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
+}, "id" | "studentId_workDate" | "userId_workDate">
 
 export type AttendanceOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -303,6 +317,7 @@ export type AttendanceOrderByWithAggregationInput = {
   status?: Prisma.SortOrder
   renderedMinutes?: Prisma.SortOrder
   remarks?: Prisma.SortOrderInput | Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.AttendanceCountOrderByAggregateInput
@@ -324,6 +339,7 @@ export type AttendanceScalarWhereWithAggregatesInput = {
   status?: Prisma.EnumAttendanceStatusWithAggregatesFilter<"Attendance"> | $Enums.AttendanceStatus
   renderedMinutes?: Prisma.IntWithAggregatesFilter<"Attendance"> | number
   remarks?: Prisma.StringNullableWithAggregatesFilter<"Attendance"> | string | null
+  userId?: Prisma.UuidWithAggregatesFilter<"Attendance"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Attendance"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Attendance"> | Date | string
 }
@@ -340,6 +356,7 @@ export type AttendanceCreateInput = {
   updatedAt?: Date | string
   student: Prisma.StudentCreateNestedOneWithoutAttendanceInput
   breaks?: Prisma.BreakRecordCreateNestedManyWithoutAttendanceInput
+  user: Prisma.AppUserCreateNestedOneWithoutAttendanceInput
 }
 
 export type AttendanceUncheckedCreateInput = {
@@ -351,6 +368,7 @@ export type AttendanceUncheckedCreateInput = {
   status: $Enums.AttendanceStatus
   renderedMinutes?: number
   remarks?: string | null
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   breaks?: Prisma.BreakRecordUncheckedCreateNestedManyWithoutAttendanceInput
@@ -368,6 +386,7 @@ export type AttendanceUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneRequiredWithoutAttendanceNestedInput
   breaks?: Prisma.BreakRecordUpdateManyWithoutAttendanceNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutAttendanceNestedInput
 }
 
 export type AttendanceUncheckedUpdateInput = {
@@ -379,6 +398,7 @@ export type AttendanceUncheckedUpdateInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   renderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breaks?: Prisma.BreakRecordUncheckedUpdateManyWithoutAttendanceNestedInput
@@ -393,6 +413,7 @@ export type AttendanceCreateManyInput = {
   status: $Enums.AttendanceStatus
   renderedMinutes?: number
   remarks?: string | null
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -418,6 +439,7 @@ export type AttendanceUncheckedUpdateManyInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   renderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -437,6 +459,11 @@ export type AttendanceStudentIdWorkDateCompoundUniqueInput = {
   workDate: Date | string
 }
 
+export type AttendanceUserIdWorkDateCompoundUniqueInput = {
+  userId: string
+  workDate: Date | string
+}
+
 export type AttendanceCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
@@ -446,6 +473,7 @@ export type AttendanceCountOrderByAggregateInput = {
   status?: Prisma.SortOrder
   renderedMinutes?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -463,6 +491,7 @@ export type AttendanceMaxOrderByAggregateInput = {
   status?: Prisma.SortOrder
   renderedMinutes?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -476,6 +505,7 @@ export type AttendanceMinOrderByAggregateInput = {
   status?: Prisma.SortOrder
   renderedMinutes?: Prisma.SortOrder
   remarks?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -487,6 +517,48 @@ export type AttendanceSumOrderByAggregateInput = {
 export type AttendanceScalarRelationFilter = {
   is?: Prisma.AttendanceWhereInput
   isNot?: Prisma.AttendanceWhereInput
+}
+
+export type AttendanceCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.AttendanceCreateWithoutUserInput, Prisma.AttendanceUncheckedCreateWithoutUserInput> | Prisma.AttendanceCreateWithoutUserInput[] | Prisma.AttendanceUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AttendanceCreateOrConnectWithoutUserInput | Prisma.AttendanceCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.AttendanceCreateManyUserInputEnvelope
+  connect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+}
+
+export type AttendanceUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.AttendanceCreateWithoutUserInput, Prisma.AttendanceUncheckedCreateWithoutUserInput> | Prisma.AttendanceCreateWithoutUserInput[] | Prisma.AttendanceUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AttendanceCreateOrConnectWithoutUserInput | Prisma.AttendanceCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.AttendanceCreateManyUserInputEnvelope
+  connect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+}
+
+export type AttendanceUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceCreateWithoutUserInput, Prisma.AttendanceUncheckedCreateWithoutUserInput> | Prisma.AttendanceCreateWithoutUserInput[] | Prisma.AttendanceUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AttendanceCreateOrConnectWithoutUserInput | Prisma.AttendanceCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.AttendanceUpsertWithWhereUniqueWithoutUserInput | Prisma.AttendanceUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.AttendanceCreateManyUserInputEnvelope
+  set?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  disconnect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  delete?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  connect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  update?: Prisma.AttendanceUpdateWithWhereUniqueWithoutUserInput | Prisma.AttendanceUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.AttendanceUpdateManyWithWhereWithoutUserInput | Prisma.AttendanceUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
+}
+
+export type AttendanceUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.AttendanceCreateWithoutUserInput, Prisma.AttendanceUncheckedCreateWithoutUserInput> | Prisma.AttendanceCreateWithoutUserInput[] | Prisma.AttendanceUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.AttendanceCreateOrConnectWithoutUserInput | Prisma.AttendanceCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.AttendanceUpsertWithWhereUniqueWithoutUserInput | Prisma.AttendanceUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.AttendanceCreateManyUserInputEnvelope
+  set?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  disconnect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  delete?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  connect?: Prisma.AttendanceWhereUniqueInput | Prisma.AttendanceWhereUniqueInput[]
+  update?: Prisma.AttendanceUpdateWithWhereUniqueWithoutUserInput | Prisma.AttendanceUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.AttendanceUpdateManyWithWhereWithoutUserInput | Prisma.AttendanceUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
 }
 
 export type AttendanceCreateNestedManyWithoutStudentInput = {
@@ -539,10 +611,6 @@ export type EnumAttendanceStatusFieldUpdateOperationsInput = {
   set?: $Enums.AttendanceStatus
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type AttendanceCreateNestedOneWithoutBreaksInput = {
   create?: Prisma.XOR<Prisma.AttendanceCreateWithoutBreaksInput, Prisma.AttendanceUncheckedCreateWithoutBreaksInput>
   connectOrCreate?: Prisma.AttendanceCreateOrConnectWithoutBreaksInput
@@ -557,6 +625,77 @@ export type AttendanceUpdateOneRequiredWithoutBreaksNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.AttendanceUpdateToOneWithWhereWithoutBreaksInput, Prisma.AttendanceUpdateWithoutBreaksInput>, Prisma.AttendanceUncheckedUpdateWithoutBreaksInput>
 }
 
+export type AttendanceCreateWithoutUserInput = {
+  id?: string
+  workDate: Date | string
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  status: $Enums.AttendanceStatus
+  renderedMinutes?: number
+  remarks?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutAttendanceInput
+  breaks?: Prisma.BreakRecordCreateNestedManyWithoutAttendanceInput
+}
+
+export type AttendanceUncheckedCreateWithoutUserInput = {
+  id?: string
+  studentId: string
+  workDate: Date | string
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  status: $Enums.AttendanceStatus
+  renderedMinutes?: number
+  remarks?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  breaks?: Prisma.BreakRecordUncheckedCreateNestedManyWithoutAttendanceInput
+}
+
+export type AttendanceCreateOrConnectWithoutUserInput = {
+  where: Prisma.AttendanceWhereUniqueInput
+  create: Prisma.XOR<Prisma.AttendanceCreateWithoutUserInput, Prisma.AttendanceUncheckedCreateWithoutUserInput>
+}
+
+export type AttendanceCreateManyUserInputEnvelope = {
+  data: Prisma.AttendanceCreateManyUserInput | Prisma.AttendanceCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type AttendanceUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.AttendanceWhereUniqueInput
+  update: Prisma.XOR<Prisma.AttendanceUpdateWithoutUserInput, Prisma.AttendanceUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.AttendanceCreateWithoutUserInput, Prisma.AttendanceUncheckedCreateWithoutUserInput>
+}
+
+export type AttendanceUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.AttendanceWhereUniqueInput
+  data: Prisma.XOR<Prisma.AttendanceUpdateWithoutUserInput, Prisma.AttendanceUncheckedUpdateWithoutUserInput>
+}
+
+export type AttendanceUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.AttendanceScalarWhereInput
+  data: Prisma.XOR<Prisma.AttendanceUpdateManyMutationInput, Prisma.AttendanceUncheckedUpdateManyWithoutUserInput>
+}
+
+export type AttendanceScalarWhereInput = {
+  AND?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
+  OR?: Prisma.AttendanceScalarWhereInput[]
+  NOT?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
+  id?: Prisma.UuidFilter<"Attendance"> | string
+  studentId?: Prisma.UuidFilter<"Attendance"> | string
+  workDate?: Prisma.DateTimeFilter<"Attendance"> | Date | string
+  timeIn?: Prisma.DateTimeNullableFilter<"Attendance"> | Date | string | null
+  timeOut?: Prisma.DateTimeNullableFilter<"Attendance"> | Date | string | null
+  status?: Prisma.EnumAttendanceStatusFilter<"Attendance"> | $Enums.AttendanceStatus
+  renderedMinutes?: Prisma.IntFilter<"Attendance"> | number
+  remarks?: Prisma.StringNullableFilter<"Attendance"> | string | null
+  userId?: Prisma.UuidFilter<"Attendance"> | string
+  createdAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
+}
+
 export type AttendanceCreateWithoutStudentInput = {
   id?: string
   workDate: Date | string
@@ -568,6 +707,7 @@ export type AttendanceCreateWithoutStudentInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   breaks?: Prisma.BreakRecordCreateNestedManyWithoutAttendanceInput
+  user: Prisma.AppUserCreateNestedOneWithoutAttendanceInput
 }
 
 export type AttendanceUncheckedCreateWithoutStudentInput = {
@@ -578,6 +718,7 @@ export type AttendanceUncheckedCreateWithoutStudentInput = {
   status: $Enums.AttendanceStatus
   renderedMinutes?: number
   remarks?: string | null
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   breaks?: Prisma.BreakRecordUncheckedCreateNestedManyWithoutAttendanceInput
@@ -609,22 +750,6 @@ export type AttendanceUpdateManyWithWhereWithoutStudentInput = {
   data: Prisma.XOR<Prisma.AttendanceUpdateManyMutationInput, Prisma.AttendanceUncheckedUpdateManyWithoutStudentInput>
 }
 
-export type AttendanceScalarWhereInput = {
-  AND?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
-  OR?: Prisma.AttendanceScalarWhereInput[]
-  NOT?: Prisma.AttendanceScalarWhereInput | Prisma.AttendanceScalarWhereInput[]
-  id?: Prisma.UuidFilter<"Attendance"> | string
-  studentId?: Prisma.UuidFilter<"Attendance"> | string
-  workDate?: Prisma.DateTimeFilter<"Attendance"> | Date | string
-  timeIn?: Prisma.DateTimeNullableFilter<"Attendance"> | Date | string | null
-  timeOut?: Prisma.DateTimeNullableFilter<"Attendance"> | Date | string | null
-  status?: Prisma.EnumAttendanceStatusFilter<"Attendance"> | $Enums.AttendanceStatus
-  renderedMinutes?: Prisma.IntFilter<"Attendance"> | number
-  remarks?: Prisma.StringNullableFilter<"Attendance"> | string | null
-  createdAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
-  updatedAt?: Prisma.DateTimeFilter<"Attendance"> | Date | string
-}
-
 export type AttendanceCreateWithoutBreaksInput = {
   id?: string
   workDate: Date | string
@@ -636,6 +761,7 @@ export type AttendanceCreateWithoutBreaksInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   student: Prisma.StudentCreateNestedOneWithoutAttendanceInput
+  user: Prisma.AppUserCreateNestedOneWithoutAttendanceInput
 }
 
 export type AttendanceUncheckedCreateWithoutBreaksInput = {
@@ -647,6 +773,7 @@ export type AttendanceUncheckedCreateWithoutBreaksInput = {
   status: $Enums.AttendanceStatus
   renderedMinutes?: number
   remarks?: string | null
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -678,9 +805,65 @@ export type AttendanceUpdateWithoutBreaksInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneRequiredWithoutAttendanceNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutAttendanceNestedInput
 }
 
 export type AttendanceUncheckedUpdateWithoutBreaksInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  workDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  renderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type AttendanceCreateManyUserInput = {
+  id?: string
+  studentId: string
+  workDate: Date | string
+  timeIn?: Date | string | null
+  timeOut?: Date | string | null
+  status: $Enums.AttendanceStatus
+  renderedMinutes?: number
+  remarks?: string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type AttendanceUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  workDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  renderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutAttendanceNestedInput
+  breaks?: Prisma.BreakRecordUpdateManyWithoutAttendanceNestedInput
+}
+
+export type AttendanceUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  workDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  timeIn?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  timeOut?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
+  renderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  breaks?: Prisma.BreakRecordUncheckedUpdateManyWithoutAttendanceNestedInput
+}
+
+export type AttendanceUncheckedUpdateManyWithoutUserInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   studentId?: Prisma.StringFieldUpdateOperationsInput | string
   workDate?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -701,6 +884,7 @@ export type AttendanceCreateManyStudentInput = {
   status: $Enums.AttendanceStatus
   renderedMinutes?: number
   remarks?: string | null
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -716,6 +900,7 @@ export type AttendanceUpdateWithoutStudentInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breaks?: Prisma.BreakRecordUpdateManyWithoutAttendanceNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutAttendanceNestedInput
 }
 
 export type AttendanceUncheckedUpdateWithoutStudentInput = {
@@ -726,6 +911,7 @@ export type AttendanceUncheckedUpdateWithoutStudentInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   renderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breaks?: Prisma.BreakRecordUncheckedUpdateManyWithoutAttendanceNestedInput
@@ -739,6 +925,7 @@ export type AttendanceUncheckedUpdateManyWithoutStudentInput = {
   status?: Prisma.EnumAttendanceStatusFieldUpdateOperationsInput | $Enums.AttendanceStatus
   renderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   remarks?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -783,10 +970,12 @@ export type AttendanceSelect<ExtArgs extends runtime.Types.Extensions.InternalAr
   status?: boolean
   renderedMinutes?: boolean
   remarks?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   breaks?: boolean | Prisma.Attendance$breaksArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.AttendanceCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["attendance"]>
 
@@ -799,9 +988,11 @@ export type AttendanceSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ex
   status?: boolean
   renderedMinutes?: boolean
   remarks?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["attendance"]>
 
 export type AttendanceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -813,9 +1004,11 @@ export type AttendanceSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ex
   status?: boolean
   renderedMinutes?: boolean
   remarks?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["attendance"]>
 
 export type AttendanceSelectScalar = {
@@ -827,21 +1020,25 @@ export type AttendanceSelectScalar = {
   status?: boolean
   renderedMinutes?: boolean
   remarks?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type AttendanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "workDate" | "timeIn" | "timeOut" | "status" | "renderedMinutes" | "remarks" | "createdAt" | "updatedAt", ExtArgs["result"]["attendance"]>
+export type AttendanceOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "workDate" | "timeIn" | "timeOut" | "status" | "renderedMinutes" | "remarks" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["attendance"]>
 export type AttendanceInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
   breaks?: boolean | Prisma.Attendance$breaksArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.AttendanceCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type AttendanceIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }
 export type AttendanceIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }
 
 export type $AttendancePayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -849,6 +1046,7 @@ export type $AttendancePayload<ExtArgs extends runtime.Types.Extensions.Internal
   objects: {
     student: Prisma.$StudentPayload<ExtArgs>
     breaks: Prisma.$BreakRecordPayload<ExtArgs>[]
+    user: Prisma.$AppUserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -859,6 +1057,7 @@ export type $AttendancePayload<ExtArgs extends runtime.Types.Extensions.Internal
     status: $Enums.AttendanceStatus
     renderedMinutes: number
     remarks: string | null
+    userId: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["attendance"]>
@@ -1257,6 +1456,7 @@ export interface Prisma__AttendanceClient<T, Null = never, ExtArgs extends runti
   readonly [Symbol.toStringTag]: "PrismaPromise"
   student<T extends Prisma.StudentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentDefaultArgs<ExtArgs>>): Prisma.Prisma__StudentClient<runtime.Types.Result.GetResult<Prisma.$StudentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   breaks<T extends Prisma.Attendance$breaksArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Attendance$breaksArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$BreakRecordPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  user<T extends Prisma.AppUserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AppUserDefaultArgs<ExtArgs>>): Prisma.Prisma__AppUserClient<runtime.Types.Result.GetResult<Prisma.$AppUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1294,6 +1494,7 @@ export interface AttendanceFieldRefs {
   readonly status: Prisma.FieldRef<"Attendance", 'AttendanceStatus'>
   readonly renderedMinutes: Prisma.FieldRef<"Attendance", 'Int'>
   readonly remarks: Prisma.FieldRef<"Attendance", 'String'>
+  readonly userId: Prisma.FieldRef<"Attendance", 'String'>
   readonly createdAt: Prisma.FieldRef<"Attendance", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Attendance", 'DateTime'>
 }

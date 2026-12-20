@@ -6,6 +6,7 @@ import {
   FileText,
   History,
   LayoutDashboard,
+  LogOut,
   Menu,
   Settings,
   UserRound,
@@ -13,6 +14,9 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import { supabase } from '../lib/supabase'
+import { useAppStore } from '../store/useAppStore'
+import { useAuthStore } from '../store/useAuthStore'
 
 const navigation = [
   { label: 'Dashboard', to: '/', icon: LayoutDashboard },
@@ -28,6 +32,12 @@ const navigation = [
 
 export function DashboardLayout() {
   const [menuOpen, setMenuOpen] = useState(false)
+  const session = useAuthStore((state) => state.session)
+
+  async function logout() {
+    await supabase.auth.signOut()
+    useAppStore.getState().clearStudent()
+  }
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -97,6 +107,19 @@ export function DashboardLayout() {
           <p className="ml-3 text-sm font-semibold text-slate-700 lg:ml-0">
             OJT Daily Time Record
           </p>
+          <div className="ml-auto flex items-center gap-3">
+            <span className="hidden text-sm text-slate-500 sm:inline">
+              {session?.user.email}
+            </span>
+            <button
+              type="button"
+              className="flex items-center gap-2 rounded-lg border border-slate-300 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-100"
+              onClick={() => void logout()}
+            >
+              <LogOut size={16} />
+              Logout
+            </button>
+          </div>
         </header>
 
         <main className="p-4 sm:p-6 lg:p-8">

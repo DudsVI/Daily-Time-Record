@@ -4,6 +4,7 @@ import type {
   BreakUpdateInput,
 } from "../schemas/break-record.schema.js";
 import { breakRecordService } from "../services/break-record.service.js";
+import { getAuthUserId } from "../utils/auth.js";
 import { getStringParam } from "../utils/request.js";
 
 export const breakRecordController = {
@@ -14,8 +15,10 @@ export const breakRecordController = {
   ): Promise<void> {
     try {
       const attendanceId = getStringParam(request, "attendanceId");
+      const userId = getAuthUserId(request);
       const breakRecord = await breakRecordService.create(
         attendanceId,
+        userId,
         request.body as BreakCreateInput,
       );
       response.status(201).json(breakRecord);
@@ -31,7 +34,11 @@ export const breakRecordController = {
   ): Promise<void> {
     try {
       const attendanceId = getStringParam(request, "attendanceId");
-      const breakRecords = await breakRecordService.findMany(attendanceId);
+      const userId = getAuthUserId(request);
+      const breakRecords = await breakRecordService.findMany(
+        attendanceId,
+        userId,
+      );
       response.status(200).json(breakRecords);
     } catch (error) {
       next(error);
@@ -45,8 +52,10 @@ export const breakRecordController = {
   ): Promise<void> {
     try {
       const id = getStringParam(request, "id");
+      const userId = getAuthUserId(request);
       const breakRecord = await breakRecordService.update(
         id,
+        userId,
         request.body as BreakUpdateInput,
       );
       response.status(200).json(breakRecord);
@@ -62,7 +71,8 @@ export const breakRecordController = {
   ): Promise<void> {
     try {
       const id = getStringParam(request, "id");
-      await breakRecordService.delete(id);
+      const userId = getAuthUserId(request);
+      await breakRecordService.delete(id, userId);
       response.status(204).send();
     } catch (error) {
       next(error);

@@ -43,9 +43,9 @@ function validAttendanceWhere(
   };
 }
 
-async function findStudent(studentId: string) {
+async function findStudent(userId: string) {
   const student = await prisma.student.findUnique({
-    where: { id: studentId },
+    where: { userId },
   });
 
   if (!student) {
@@ -56,12 +56,12 @@ async function findStudent(studentId: string) {
 }
 
 async function sumRenderedMinutes(
-  studentId: string,
+  userId: string,
   workDate?: Prisma.DateTimeFilter,
 ): Promise<number> {
   const result = await prisma.attendance.aggregate({
     where: {
-      studentId,
+      userId,
       ...validAttendanceWhere(workDate),
     },
     _sum: {
@@ -77,9 +77,9 @@ function formatDate(value: Date): string {
 }
 
 export const summaryService = {
-  async weekly(studentId: string, query: WeeklyQueryInput) {
-    await findStudent(studentId);
-    const settings = await settingsService.get();
+  async weekly(userId: string, query: WeeklyQueryInput) {
+    await findStudent(userId);
+    const settings = await settingsService.get(userId);
     const selectedDate = utc(dateOnlyToDate(query.date));
     const weekStartsOn = toWeekStartsOn(settings.weeklyStartDay);
     const weekStart = startOfWeek(selectedDate, {
@@ -90,7 +90,7 @@ export const summaryService = {
       weekStartsOn,
       in: utc,
     });
-    const totalRenderedMinutes = await sumRenderedMinutes(studentId, {
+    const totalRenderedMinutes = await sumRenderedMinutes(userId, {
       gte: weekStart,
       lte: weekEnd,
     });
@@ -104,14 +104,14 @@ export const summaryService = {
     };
   },
 
-  async monthly(studentId: string, query: MonthlyQueryInput) {
-    await findStudent(studentId);
+  async monthly(userId: string, query: MonthlyQueryInput) {
+    await findStudent(userId);
     const monthDate = dateOnlyToDate(
       `${query.year}-${String(query.month).padStart(2, "0")}-01`,
     );
     const monthStart = startOfMonth(utc(monthDate), { in: utc });
     const monthEnd = endOfMonth(utc(monthDate), { in: utc });
-    const totalRenderedMinutes = await sumRenderedMinutes(studentId, {
+    const totalRenderedMinutes = await sumRenderedMinutes(userId, {
       gte: monthStart,
       lte: monthEnd,
     });
@@ -126,9 +126,9 @@ export const summaryService = {
     };
   },
 
-  async overall(studentId: string) {
-    const student = await findStudent(studentId);
-    const totalRenderedMinutes = await sumRenderedMinutes(studentId);
+  async overall(userId: string) {
+    const student = await findStudent(userId);
+    const totalRenderedMinutes = await sumRenderedMinutes(userId);
     const requiredMinutes = student.requiredOjtHours * 60;
     const remainingRequiredMinutes = Math.max(
       0,

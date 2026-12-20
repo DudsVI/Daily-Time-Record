@@ -18,11 +18,11 @@ function monthDate(year: number, month: number): Date {
 }
 
 export const reportService = {
-  async generate(input: ReportGenerateInput) {
+  async generate(input: ReportGenerateInput, userId: string) {
     const existing = await prisma.dtrReport.findUnique({
       where: {
-        studentId_month_year: {
-          studentId: input.studentId,
+        userId_month_year: {
+          userId,
           month: input.month,
           year: input.year,
         },
@@ -34,22 +34,25 @@ export const reportService = {
     }
 
     const student = await prisma.student.findUnique({
-      where: { id: input.studentId },
+      where: { userId },
     });
 
     if (!student) {
       throw new AppError(404, "Student not found");
     }
 
-    const company = await prisma.company.findUnique({
-      where: { studentId: input.studentId },
+    const company = await prisma.company.findFirst({
+      where: {
+        studentId: student.id,
+        userId,
+      },
     });
 
     if (!company) {
       throw new AppError(400, "Company information is required");
     }
 
-    const settings = await settingsService.get();
+    const settings = await settingsService.get(userId);
     const reportingPeriodStart = startOfMonth(
       utc(monthDate(input.year, input.month)),
       { in: utc },
@@ -60,7 +63,8 @@ export const reportService = {
     );
     const attendanceRecords = await prisma.attendance.findMany({
       where: {
-        studentId: input.studentId,
+        studentId: student.id,
+        userId,
         workDate: {
           gte: reportingPeriodStart,
           lte: reportingPeriodEnd,
@@ -82,13 +86,13 @@ export const reportService = {
       },
     });
     const monthlySummary = await summaryService.monthly(
-      input.studentId,
+      userId,
       {
         month: input.month,
         year: input.year,
       },
     );
-    const overallSummary = await summaryService.overall(input.studentId);
+    const overallSummary = await summaryService.overall(userId);
     const weeklySummaryByStart = new Map<
       string,
       Awaited<ReturnType<typeof summaryService.weekly>>
@@ -97,7 +101,7 @@ export const reportService = {
     for (const attendance of attendanceRecords) {
       const date = formatDateOnly(attendance.workDate);
       const weeklySummary = await summaryService.weekly(
-        input.studentId,
+        userId,
         { date },
       );
       weeklySummaryByStart.set(
@@ -153,7 +157,8 @@ export const reportService = {
 
     return prisma.dtrReport.create({
       data: {
-        studentId: input.studentId,
+        studentId: student.id,
+        userId,
         month: input.month,
         year: input.year,
         reportingPeriodStart,
@@ -165,18 +170,18 @@ export const reportService = {
     });
   },
 
-  findHistory(studentId: string) {
+  findHistory(userId: string) {
     return prisma.dtrReport.findMany({
-      where: { studentId },
+      where: { userId },
       orderBy: {
         generatedAt: "desc",
       },
     });
   },
 
-  async findById(id: string) {
-    const report = await prisma.dtrReport.findUnique({
-      where: { id },
+  async findById(id: string, userId: string) {
+    const report = await prisma.dtrReport.findFirst({
+      where: { id, userId },
     });
 
     if (!report) {

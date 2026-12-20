@@ -4,6 +4,7 @@ import {
   type ReportGenerateInput,
 } from "../schemas/report.schema.js";
 import { reportService } from "../services/report.service.js";
+import { getAuthUserId } from "../utils/auth.js";
 import { getStringParam } from "../utils/request.js";
 
 export const reportController = {
@@ -13,8 +14,10 @@ export const reportController = {
     next: NextFunction,
   ): Promise<void> {
     try {
+      const userId = getAuthUserId(request);
       const report = await reportService.generate(
         request.body as ReportGenerateInput,
+        userId,
       );
       response.status(201).json(report);
     } catch (error) {
@@ -29,7 +32,8 @@ export const reportController = {
   ): Promise<void> {
     try {
       const { studentId } = reportQuerySchema.parse(request.query);
-      const reports = await reportService.findHistory(studentId);
+      const userId = getAuthUserId(request);
+      const reports = await reportService.findHistory(userId);
       response.status(200).json(reports);
     } catch (error) {
       next(error);
@@ -43,7 +47,8 @@ export const reportController = {
   ): Promise<void> {
     try {
       const id = getStringParam(request, "id");
-      const report = await reportService.findById(id);
+      const userId = getAuthUserId(request);
+      const report = await reportService.findById(id, userId);
       response.status(200).json(report);
     } catch (error) {
       next(error);

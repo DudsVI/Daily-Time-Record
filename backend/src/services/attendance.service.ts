@@ -40,7 +40,15 @@ function hasOwn(value: object, key: string): boolean {
 }
 
 export const attendanceService = {
-  create(input: AttendanceCreateInput) {
+  async create(input: AttendanceCreateInput, userId: string) {
+    const student = await prisma.student.findUnique({
+      where: { userId },
+    });
+
+    if (!student) {
+      throw new AppError(404, "Student profile not found");
+    }
+
     const timeIn = input.timeIn ? timeToDate(input.timeIn) : null;
     const timeOut = input.timeOut ? timeToDate(input.timeOut) : null;
     const renderedMinutes = calculateRenderedMinutes(
@@ -52,7 +60,8 @@ export const attendanceService = {
 
     return prisma.attendance.create({
       data: {
-        studentId: input.studentId,
+        studentId: student.id,
+        userId,
         workDate: dateOnlyToDate(input.workDate),
         timeIn,
         timeOut,
@@ -63,10 +72,19 @@ export const attendanceService = {
     });
   },
 
-  findMany(query: AttendanceQueryInput) {
+  async findMany(query: AttendanceQueryInput, userId: string) {
+    const student = await prisma.student.findUnique({
+      where: { userId },
+    });
+
+    if (!student) {
+      throw new AppError(404, "Student profile not found");
+    }
+
     return prisma.attendance.findMany({
       where: {
-        studentId: query.studentId,
+        studentId: student.id,
+        userId,
         workDate:
           query.from || query.to
             ? {
@@ -88,9 +106,9 @@ export const attendanceService = {
     });
   },
 
-  async findById(id: string) {
-    const attendance = await prisma.attendance.findUnique({
-      where: { id },
+  async findById(id: string, userId: string) {
+    const attendance = await prisma.attendance.findFirst({
+      where: { id, userId },
       include: {
         breaks: {
           orderBy: {
@@ -107,9 +125,13 @@ export const attendanceService = {
     return attendance;
   },
 
-  async update(id: string, input: AttendanceUpdateInput) {
-    const current = await prisma.attendance.findUnique({
-      where: { id },
+  async update(
+    id: string,
+    userId: string,
+    input: AttendanceUpdateInput,
+  ) {
+    const current = await prisma.attendance.findFirst({
+      where: { id, userId },
       include: {
         breaks: true,
       },
@@ -160,7 +182,15 @@ export const attendanceService = {
     });
   },
 
-  delete(id: string) {
+  async delete(id: string, userId: string) {
+    const current = await prisma.attendance.findFirst({
+      where: { id, userId },
+    });
+
+    if (!current) {
+      throw new AppError(404, "Attendance record not found");
+    }
+
     return prisma.attendance.delete({
       where: { id },
     });

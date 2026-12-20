@@ -1,8 +1,11 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { Toaster } from 'sonner'
+import { AuthProvider } from './components/AuthProvider'
+import { RequireAuth } from './components/RequireAuth'
 import { AttendancePage } from './pages/AttendancePage'
 import { DashboardLayout } from './components/DashboardLayout'
 import { HistoryPage } from './pages/HistoryPage'
+import { LoginPage } from './pages/LoginPage'
 import { MonthlyPage } from './pages/MonthlyPage'
 import { CompanyPage } from './pages/CompanyPage'
 import { DashboardPage } from './pages/DashboardPage'
@@ -13,9 +16,12 @@ import { WeeklyPage } from './pages/WeeklyPage'
 
 function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<DashboardLayout />}>
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route element={<RequireAuth />}>
+            <Route element={<DashboardLayout />}>
           <Route index element={<DashboardPage />} />
           <Route
             path="profile"
@@ -49,11 +55,13 @@ function App() {
             path="settings"
             element={<SettingsPage />}
           />
-        </Route>
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
-      <Toaster position="top-right" />
-    </BrowserRouter>
+            </Route>
+          </Route>
+          <Route path="*" element={<Navigate to="/login" replace />} />
+        </Routes>
+        <Toaster position="top-right" />
+      </BrowserRouter>
+    </AuthProvider>
   )
 }
 

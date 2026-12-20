@@ -4,6 +4,7 @@ import type {
   StudentUpdateInput,
 } from "../schemas/student.schema.js";
 import { studentService } from "../services/student.service.js";
+import { getAuthUserId } from "../utils/auth.js";
 import { getStringParam } from "../utils/request.js";
 
 export const studentController = {
@@ -13,8 +14,10 @@ export const studentController = {
     next: NextFunction,
   ): Promise<void> {
     try {
+      const userId = getAuthUserId(request);
       const student = await studentService.create(
         request.body as StudentCreateInput,
+        userId,
       );
       response.status(201).json(student);
     } catch (error) {
@@ -23,12 +26,13 @@ export const studentController = {
   },
 
   async findMany(
-    _request: Request,
+    request: Request,
     response: Response,
     next: NextFunction,
   ): Promise<void> {
     try {
-      const students = await studentService.findMany();
+      const userId = getAuthUserId(request);
+      const students = await studentService.findMany(userId);
       response.status(200).json(students);
     } catch (error) {
       next(error);
@@ -42,7 +46,8 @@ export const studentController = {
   ): Promise<void> {
     try {
       const id = getStringParam(request, "id");
-      const student = await studentService.findById(id);
+      const userId = getAuthUserId(request);
+      const student = await studentService.findById(id, userId);
       response.status(200).json(student);
     } catch (error) {
       next(error);
@@ -56,8 +61,10 @@ export const studentController = {
   ): Promise<void> {
     try {
       const id = getStringParam(request, "id");
+      const userId = getAuthUserId(request);
       const student = await studentService.update(
         id,
+        userId,
         request.body as StudentUpdateInput,
       );
       response.status(200).json(student);
@@ -73,7 +80,8 @@ export const studentController = {
   ): Promise<void> {
     try {
       const id = getStringParam(request, "id");
-      await studentService.delete(id);
+      const userId = getAuthUserId(request);
+      await studentService.delete(id, userId);
       response.status(204).send();
     } catch (error) {
       next(error);

@@ -18,6 +18,16 @@ export { Prisma }
 export * as $Enums from './enums.js'
 export * from './enums.js';
 /**
+ * Model AppUser
+ * 
+ */
+export type AppUser = Prisma.AppUserModel
+/**
+ * Model AppConfig
+ * 
+ */
+export type AppConfig = Prisma.AppConfigModel
+/**
  * Model Student
  * 
  */
@@ -42,6 +52,11 @@ export type BreakRecord = Prisma.BreakRecordModel
  * 
  */
 export type DtrReport = Prisma.DtrReportModel
+/**
+ * Model Document
+ * 
+ */
+export type Document = Prisma.DocumentModel
 /**
  * Model SystemSettings
  * 

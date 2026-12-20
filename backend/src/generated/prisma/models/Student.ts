@@ -41,6 +41,7 @@ export type StudentMinAggregateOutputType = {
   courseSection: string | null
   schoolName: string | null
   requiredOjtHours: number | null
+  userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +53,7 @@ export type StudentMaxAggregateOutputType = {
   courseSection: string | null
   schoolName: string | null
   requiredOjtHours: number | null
+  userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -63,6 +65,7 @@ export type StudentCountAggregateOutputType = {
   courseSection: number
   schoolName: number
   requiredOjtHours: number
+  userId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -84,6 +87,7 @@ export type StudentMinAggregateInputType = {
   courseSection?: true
   schoolName?: true
   requiredOjtHours?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -95,6 +99,7 @@ export type StudentMaxAggregateInputType = {
   courseSection?: true
   schoolName?: true
   requiredOjtHours?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -106,6 +111,7 @@ export type StudentCountAggregateInputType = {
   courseSection?: true
   schoolName?: true
   requiredOjtHours?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -204,6 +210,7 @@ export type StudentGroupByOutputType = {
   courseSection: string
   schoolName: string
   requiredOjtHours: number
+  userId: string
   createdAt: Date
   updatedAt: Date
   _count: StudentCountAggregateOutputType | null
@@ -238,11 +245,13 @@ export type StudentWhereInput = {
   courseSection?: Prisma.StringFilter<"Student"> | string
   schoolName?: Prisma.StringFilter<"Student"> | string
   requiredOjtHours?: Prisma.IntFilter<"Student"> | number
+  userId?: Prisma.UuidFilter<"Student"> | string
   createdAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"Student"> | Date | string
   company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
   attendance?: Prisma.AttendanceListRelationFilter
   reports?: Prisma.DtrReportListRelationFilter
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
 }
 
 export type StudentOrderByWithRelationInput = {
@@ -252,16 +261,19 @@ export type StudentOrderByWithRelationInput = {
   courseSection?: Prisma.SortOrder
   schoolName?: Prisma.SortOrder
   requiredOjtHours?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   company?: Prisma.CompanyOrderByWithRelationInput
   attendance?: Prisma.AttendanceOrderByRelationAggregateInput
   reports?: Prisma.DtrReportOrderByRelationAggregateInput
+  user?: Prisma.AppUserOrderByWithRelationInput
 }
 
 export type StudentWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   studentNumber?: string
+  userId?: string
   AND?: Prisma.StudentWhereInput | Prisma.StudentWhereInput[]
   OR?: Prisma.StudentWhereInput[]
   NOT?: Prisma.StudentWhereInput | Prisma.StudentWhereInput[]
@@ -274,7 +286,8 @@ export type StudentWhereUniqueInput = Prisma.AtLeast<{
   company?: Prisma.XOR<Prisma.CompanyNullableScalarRelationFilter, Prisma.CompanyWhereInput> | null
   attendance?: Prisma.AttendanceListRelationFilter
   reports?: Prisma.DtrReportListRelationFilter
-}, "id" | "studentNumber">
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
+}, "id" | "studentNumber" | "userId">
 
 export type StudentOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -283,6 +296,7 @@ export type StudentOrderByWithAggregationInput = {
   courseSection?: Prisma.SortOrder
   schoolName?: Prisma.SortOrder
   requiredOjtHours?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.StudentCountOrderByAggregateInput
@@ -302,6 +316,7 @@ export type StudentScalarWhereWithAggregatesInput = {
   courseSection?: Prisma.StringWithAggregatesFilter<"Student"> | string
   schoolName?: Prisma.StringWithAggregatesFilter<"Student"> | string
   requiredOjtHours?: Prisma.IntWithAggregatesFilter<"Student"> | number
+  userId?: Prisma.UuidWithAggregatesFilter<"Student"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"Student"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"Student"> | Date | string
 }
@@ -318,6 +333,7 @@ export type StudentCreateInput = {
   company?: Prisma.CompanyCreateNestedOneWithoutStudentInput
   attendance?: Prisma.AttendanceCreateNestedManyWithoutStudentInput
   reports?: Prisma.DtrReportCreateNestedManyWithoutStudentInput
+  user: Prisma.AppUserCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateInput = {
@@ -327,6 +343,7 @@ export type StudentUncheckedCreateInput = {
   courseSection: string
   schoolName: string
   requiredOjtHours: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutStudentInput
@@ -346,6 +363,7 @@ export type StudentUpdateInput = {
   company?: Prisma.CompanyUpdateOneWithoutStudentNestedInput
   attendance?: Prisma.AttendanceUpdateManyWithoutStudentNestedInput
   reports?: Prisma.DtrReportUpdateManyWithoutStudentNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateInput = {
@@ -355,6 +373,7 @@ export type StudentUncheckedUpdateInput = {
   courseSection?: Prisma.StringFieldUpdateOperationsInput | string
   schoolName?: Prisma.StringFieldUpdateOperationsInput | string
   requiredOjtHours?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUncheckedUpdateOneWithoutStudentNestedInput
@@ -369,6 +388,7 @@ export type StudentCreateManyInput = {
   courseSection: string
   schoolName: string
   requiredOjtHours: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -391,8 +411,14 @@ export type StudentUncheckedUpdateManyInput = {
   courseSection?: Prisma.StringFieldUpdateOperationsInput | string
   schoolName?: Prisma.StringFieldUpdateOperationsInput | string
   requiredOjtHours?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type StudentNullableScalarRelationFilter = {
+  is?: Prisma.StudentWhereInput | null
+  isNot?: Prisma.StudentWhereInput | null
 }
 
 export type StudentCountOrderByAggregateInput = {
@@ -402,6 +428,7 @@ export type StudentCountOrderByAggregateInput = {
   courseSection?: Prisma.SortOrder
   schoolName?: Prisma.SortOrder
   requiredOjtHours?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -417,6 +444,7 @@ export type StudentMaxOrderByAggregateInput = {
   courseSection?: Prisma.SortOrder
   schoolName?: Prisma.SortOrder
   requiredOjtHours?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -428,6 +456,7 @@ export type StudentMinOrderByAggregateInput = {
   courseSection?: Prisma.SortOrder
   schoolName?: Prisma.SortOrder
   requiredOjtHours?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -441,20 +470,36 @@ export type StudentScalarRelationFilter = {
   isNot?: Prisma.StudentWhereInput
 }
 
-export type StringFieldUpdateOperationsInput = {
-  set?: string
+export type StudentCreateNestedOneWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutUserInput, Prisma.StudentUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutUserInput
+  connect?: Prisma.StudentWhereUniqueInput
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
+export type StudentUncheckedCreateNestedOneWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutUserInput, Prisma.StudentUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutUserInput
+  connect?: Prisma.StudentWhereUniqueInput
 }
 
-export type DateTimeFieldUpdateOperationsInput = {
-  set?: Date | string
+export type StudentUpdateOneWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutUserInput, Prisma.StudentUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutUserInput
+  upsert?: Prisma.StudentUpsertWithoutUserInput
+  disconnect?: Prisma.StudentWhereInput | boolean
+  delete?: Prisma.StudentWhereInput | boolean
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutUserInput, Prisma.StudentUpdateWithoutUserInput>, Prisma.StudentUncheckedUpdateWithoutUserInput>
+}
+
+export type StudentUncheckedUpdateOneWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.StudentCreateWithoutUserInput, Prisma.StudentUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.StudentCreateOrConnectWithoutUserInput
+  upsert?: Prisma.StudentUpsertWithoutUserInput
+  disconnect?: Prisma.StudentWhereInput | boolean
+  delete?: Prisma.StudentWhereInput | boolean
+  connect?: Prisma.StudentWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutUserInput, Prisma.StudentUpdateWithoutUserInput>, Prisma.StudentUncheckedUpdateWithoutUserInput>
 }
 
 export type StudentCreateNestedOneWithoutCompanyInput = {
@@ -499,6 +544,78 @@ export type StudentUpdateOneRequiredWithoutReportsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.StudentUpdateToOneWithWhereWithoutReportsInput, Prisma.StudentUpdateWithoutReportsInput>, Prisma.StudentUncheckedUpdateWithoutReportsInput>
 }
 
+export type StudentCreateWithoutUserInput = {
+  id?: string
+  fullName: string
+  studentNumber: string
+  courseSection: string
+  schoolName: string
+  requiredOjtHours: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  company?: Prisma.CompanyCreateNestedOneWithoutStudentInput
+  attendance?: Prisma.AttendanceCreateNestedManyWithoutStudentInput
+  reports?: Prisma.DtrReportCreateNestedManyWithoutStudentInput
+}
+
+export type StudentUncheckedCreateWithoutUserInput = {
+  id?: string
+  fullName: string
+  studentNumber: string
+  courseSection: string
+  schoolName: string
+  requiredOjtHours: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  company?: Prisma.CompanyUncheckedCreateNestedOneWithoutStudentInput
+  attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStudentInput
+  reports?: Prisma.DtrReportUncheckedCreateNestedManyWithoutStudentInput
+}
+
+export type StudentCreateOrConnectWithoutUserInput = {
+  where: Prisma.StudentWhereUniqueInput
+  create: Prisma.XOR<Prisma.StudentCreateWithoutUserInput, Prisma.StudentUncheckedCreateWithoutUserInput>
+}
+
+export type StudentUpsertWithoutUserInput = {
+  update: Prisma.XOR<Prisma.StudentUpdateWithoutUserInput, Prisma.StudentUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.StudentCreateWithoutUserInput, Prisma.StudentUncheckedCreateWithoutUserInput>
+  where?: Prisma.StudentWhereInput
+}
+
+export type StudentUpdateToOneWithWhereWithoutUserInput = {
+  where?: Prisma.StudentWhereInput
+  data: Prisma.XOR<Prisma.StudentUpdateWithoutUserInput, Prisma.StudentUncheckedUpdateWithoutUserInput>
+}
+
+export type StudentUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  studentNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  courseSection?: Prisma.StringFieldUpdateOperationsInput | string
+  schoolName?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredOjtHours?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  company?: Prisma.CompanyUpdateOneWithoutStudentNestedInput
+  attendance?: Prisma.AttendanceUpdateManyWithoutStudentNestedInput
+  reports?: Prisma.DtrReportUpdateManyWithoutStudentNestedInput
+}
+
+export type StudentUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  studentNumber?: Prisma.StringFieldUpdateOperationsInput | string
+  courseSection?: Prisma.StringFieldUpdateOperationsInput | string
+  schoolName?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredOjtHours?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  company?: Prisma.CompanyUncheckedUpdateOneWithoutStudentNestedInput
+  attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutStudentNestedInput
+  reports?: Prisma.DtrReportUncheckedUpdateManyWithoutStudentNestedInput
+}
+
 export type StudentCreateWithoutCompanyInput = {
   id?: string
   fullName: string
@@ -510,6 +627,7 @@ export type StudentCreateWithoutCompanyInput = {
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceCreateNestedManyWithoutStudentInput
   reports?: Prisma.DtrReportCreateNestedManyWithoutStudentInput
+  user: Prisma.AppUserCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutCompanyInput = {
@@ -519,6 +637,7 @@ export type StudentUncheckedCreateWithoutCompanyInput = {
   courseSection: string
   schoolName: string
   requiredOjtHours: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   attendance?: Prisma.AttendanceUncheckedCreateNestedManyWithoutStudentInput
@@ -552,6 +671,7 @@ export type StudentUpdateWithoutCompanyInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceUpdateManyWithoutStudentNestedInput
   reports?: Prisma.DtrReportUpdateManyWithoutStudentNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutCompanyInput = {
@@ -561,6 +681,7 @@ export type StudentUncheckedUpdateWithoutCompanyInput = {
   courseSection?: Prisma.StringFieldUpdateOperationsInput | string
   schoolName?: Prisma.StringFieldUpdateOperationsInput | string
   requiredOjtHours?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   attendance?: Prisma.AttendanceUncheckedUpdateManyWithoutStudentNestedInput
@@ -578,6 +699,7 @@ export type StudentCreateWithoutAttendanceInput = {
   updatedAt?: Date | string
   company?: Prisma.CompanyCreateNestedOneWithoutStudentInput
   reports?: Prisma.DtrReportCreateNestedManyWithoutStudentInput
+  user: Prisma.AppUserCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutAttendanceInput = {
@@ -587,6 +709,7 @@ export type StudentUncheckedCreateWithoutAttendanceInput = {
   courseSection: string
   schoolName: string
   requiredOjtHours: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutStudentInput
@@ -620,6 +743,7 @@ export type StudentUpdateWithoutAttendanceInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUpdateOneWithoutStudentNestedInput
   reports?: Prisma.DtrReportUpdateManyWithoutStudentNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutAttendanceInput = {
@@ -629,6 +753,7 @@ export type StudentUncheckedUpdateWithoutAttendanceInput = {
   courseSection?: Prisma.StringFieldUpdateOperationsInput | string
   schoolName?: Prisma.StringFieldUpdateOperationsInput | string
   requiredOjtHours?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUncheckedUpdateOneWithoutStudentNestedInput
@@ -646,6 +771,7 @@ export type StudentCreateWithoutReportsInput = {
   updatedAt?: Date | string
   company?: Prisma.CompanyCreateNestedOneWithoutStudentInput
   attendance?: Prisma.AttendanceCreateNestedManyWithoutStudentInput
+  user: Prisma.AppUserCreateNestedOneWithoutStudentInput
 }
 
 export type StudentUncheckedCreateWithoutReportsInput = {
@@ -655,6 +781,7 @@ export type StudentUncheckedCreateWithoutReportsInput = {
   courseSection: string
   schoolName: string
   requiredOjtHours: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
   company?: Prisma.CompanyUncheckedCreateNestedOneWithoutStudentInput
@@ -688,6 +815,7 @@ export type StudentUpdateWithoutReportsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUpdateOneWithoutStudentNestedInput
   attendance?: Prisma.AttendanceUpdateManyWithoutStudentNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutStudentNestedInput
 }
 
 export type StudentUncheckedUpdateWithoutReportsInput = {
@@ -697,6 +825,7 @@ export type StudentUncheckedUpdateWithoutReportsInput = {
   courseSection?: Prisma.StringFieldUpdateOperationsInput | string
   schoolName?: Prisma.StringFieldUpdateOperationsInput | string
   requiredOjtHours?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   company?: Prisma.CompanyUncheckedUpdateOneWithoutStudentNestedInput
@@ -750,11 +879,13 @@ export type StudentSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   courseSection?: boolean
   schoolName?: boolean
   requiredOjtHours?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   company?: boolean | Prisma.Student$companyArgs<ExtArgs>
   attendance?: boolean | Prisma.Student$attendanceArgs<ExtArgs>
   reports?: boolean | Prisma.Student$reportsArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["student"]>
 
@@ -765,8 +896,10 @@ export type StudentSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Exten
   courseSection?: boolean
   schoolName?: boolean
   requiredOjtHours?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["student"]>
 
 export type StudentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -776,8 +909,10 @@ export type StudentSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Exten
   courseSection?: boolean
   schoolName?: boolean
   requiredOjtHours?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["student"]>
 
 export type StudentSelectScalar = {
@@ -787,19 +922,25 @@ export type StudentSelectScalar = {
   courseSection?: boolean
   schoolName?: boolean
   requiredOjtHours?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "studentNumber" | "courseSection" | "schoolName" | "requiredOjtHours" | "createdAt" | "updatedAt", ExtArgs["result"]["student"]>
+export type StudentOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "fullName" | "studentNumber" | "courseSection" | "schoolName" | "requiredOjtHours" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["student"]>
 export type StudentInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   company?: boolean | Prisma.Student$companyArgs<ExtArgs>
   attendance?: boolean | Prisma.Student$attendanceArgs<ExtArgs>
   reports?: boolean | Prisma.Student$reportsArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
   _count?: boolean | Prisma.StudentCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type StudentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type StudentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type StudentIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
+}
+export type StudentIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
+}
 
 export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "Student"
@@ -807,6 +948,7 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     company: Prisma.$CompanyPayload<ExtArgs> | null
     attendance: Prisma.$AttendancePayload<ExtArgs>[]
     reports: Prisma.$DtrReportPayload<ExtArgs>[]
+    user: Prisma.$AppUserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -815,6 +957,7 @@ export type $StudentPayload<ExtArgs extends runtime.Types.Extensions.InternalArg
     courseSection: string
     schoolName: string
     requiredOjtHours: number
+    userId: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["student"]>
@@ -1214,6 +1357,7 @@ export interface Prisma__StudentClient<T, Null = never, ExtArgs extends runtime.
   company<T extends Prisma.Student$companyArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$companyArgs<ExtArgs>>): Prisma.Prisma__CompanyClient<runtime.Types.Result.GetResult<Prisma.$CompanyPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   attendance<T extends Prisma.Student$attendanceArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$attendanceArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   reports<T extends Prisma.Student$reportsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Student$reportsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DtrReportPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  user<T extends Prisma.AppUserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AppUserDefaultArgs<ExtArgs>>): Prisma.Prisma__AppUserClient<runtime.Types.Result.GetResult<Prisma.$AppUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1249,6 +1393,7 @@ export interface StudentFieldRefs {
   readonly courseSection: Prisma.FieldRef<"Student", 'String'>
   readonly schoolName: Prisma.FieldRef<"Student", 'String'>
   readonly requiredOjtHours: Prisma.FieldRef<"Student", 'Int'>
+  readonly userId: Prisma.FieldRef<"Student", 'String'>
   readonly createdAt: Prisma.FieldRef<"Student", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"Student", 'DateTime'>
 }
@@ -1505,6 +1650,10 @@ export type StudentCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    */
   data: Prisma.StudentCreateManyInput | Prisma.StudentCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudentIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1575,6 +1724,10 @@ export type StudentUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Extensi
    * Limit how many Students to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.StudentIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**

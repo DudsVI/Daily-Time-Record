@@ -46,6 +46,7 @@ export type DtrReportMinAggregateOutputType = {
   reportingPeriodStart: Date | null
   reportingPeriodEnd: Date | null
   totalRenderedMinutes: number | null
+  userId: string | null
   generatedAt: Date | null
 }
 
@@ -57,6 +58,7 @@ export type DtrReportMaxAggregateOutputType = {
   reportingPeriodStart: Date | null
   reportingPeriodEnd: Date | null
   totalRenderedMinutes: number | null
+  userId: string | null
   generatedAt: Date | null
 }
 
@@ -69,6 +71,7 @@ export type DtrReportCountAggregateOutputType = {
   reportingPeriodEnd: number
   totalRenderedMinutes: number
   reportSnapshot: number
+  userId: number
   generatedAt: number
   _all: number
 }
@@ -94,6 +97,7 @@ export type DtrReportMinAggregateInputType = {
   reportingPeriodStart?: true
   reportingPeriodEnd?: true
   totalRenderedMinutes?: true
+  userId?: true
   generatedAt?: true
 }
 
@@ -105,6 +109,7 @@ export type DtrReportMaxAggregateInputType = {
   reportingPeriodStart?: true
   reportingPeriodEnd?: true
   totalRenderedMinutes?: true
+  userId?: true
   generatedAt?: true
 }
 
@@ -117,6 +122,7 @@ export type DtrReportCountAggregateInputType = {
   reportingPeriodEnd?: true
   totalRenderedMinutes?: true
   reportSnapshot?: true
+  userId?: true
   generatedAt?: true
   _all?: true
 }
@@ -216,6 +222,7 @@ export type DtrReportGroupByOutputType = {
   reportingPeriodEnd: Date
   totalRenderedMinutes: number
   reportSnapshot: runtime.JsonValue
+  userId: string
   generatedAt: Date
   _count: DtrReportCountAggregateOutputType | null
   _avg: DtrReportAvgAggregateOutputType | null
@@ -251,8 +258,11 @@ export type DtrReportWhereInput = {
   reportingPeriodEnd?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
   totalRenderedMinutes?: Prisma.IntFilter<"DtrReport"> | number
   reportSnapshot?: Prisma.JsonFilter<"DtrReport">
+  userId?: Prisma.UuidFilter<"DtrReport"> | string
   generatedAt?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
+  documents?: Prisma.DocumentListRelationFilter
 }
 
 export type DtrReportOrderByWithRelationInput = {
@@ -264,13 +274,17 @@ export type DtrReportOrderByWithRelationInput = {
   reportingPeriodEnd?: Prisma.SortOrder
   totalRenderedMinutes?: Prisma.SortOrder
   reportSnapshot?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
   student?: Prisma.StudentOrderByWithRelationInput
+  user?: Prisma.AppUserOrderByWithRelationInput
+  documents?: Prisma.DocumentOrderByRelationAggregateInput
 }
 
 export type DtrReportWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   studentId_month_year?: Prisma.DtrReportStudentIdMonthYearCompoundUniqueInput
+  userId_month_year?: Prisma.DtrReportUserIdMonthYearCompoundUniqueInput
   AND?: Prisma.DtrReportWhereInput | Prisma.DtrReportWhereInput[]
   OR?: Prisma.DtrReportWhereInput[]
   NOT?: Prisma.DtrReportWhereInput | Prisma.DtrReportWhereInput[]
@@ -281,9 +295,12 @@ export type DtrReportWhereUniqueInput = Prisma.AtLeast<{
   reportingPeriodEnd?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
   totalRenderedMinutes?: Prisma.IntFilter<"DtrReport"> | number
   reportSnapshot?: Prisma.JsonFilter<"DtrReport">
+  userId?: Prisma.UuidFilter<"DtrReport"> | string
   generatedAt?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
   student?: Prisma.XOR<Prisma.StudentScalarRelationFilter, Prisma.StudentWhereInput>
-}, "id" | "studentId_month_year">
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
+  documents?: Prisma.DocumentListRelationFilter
+}, "id" | "studentId_month_year" | "userId_month_year">
 
 export type DtrReportOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -294,6 +311,7 @@ export type DtrReportOrderByWithAggregationInput = {
   reportingPeriodEnd?: Prisma.SortOrder
   totalRenderedMinutes?: Prisma.SortOrder
   reportSnapshot?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
   _count?: Prisma.DtrReportCountOrderByAggregateInput
   _avg?: Prisma.DtrReportAvgOrderByAggregateInput
@@ -314,6 +332,7 @@ export type DtrReportScalarWhereWithAggregatesInput = {
   reportingPeriodEnd?: Prisma.DateTimeWithAggregatesFilter<"DtrReport"> | Date | string
   totalRenderedMinutes?: Prisma.IntWithAggregatesFilter<"DtrReport"> | number
   reportSnapshot?: Prisma.JsonWithAggregatesFilter<"DtrReport">
+  userId?: Prisma.UuidWithAggregatesFilter<"DtrReport"> | string
   generatedAt?: Prisma.DateTimeWithAggregatesFilter<"DtrReport"> | Date | string
 }
 
@@ -327,6 +346,8 @@ export type DtrReportCreateInput = {
   reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   generatedAt?: Date | string
   student: Prisma.StudentCreateNestedOneWithoutReportsInput
+  user: Prisma.AppUserCreateNestedOneWithoutReportsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutReportInput
 }
 
 export type DtrReportUncheckedCreateInput = {
@@ -338,7 +359,9 @@ export type DtrReportUncheckedCreateInput = {
   reportingPeriodEnd: Date | string
   totalRenderedMinutes: number
   reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId: string
   generatedAt?: Date | string
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutReportInput
 }
 
 export type DtrReportUpdateInput = {
@@ -351,6 +374,8 @@ export type DtrReportUpdateInput = {
   reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   student?: Prisma.StudentUpdateOneRequiredWithoutReportsNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutReportsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutReportNestedInput
 }
 
 export type DtrReportUncheckedUpdateInput = {
@@ -362,7 +387,9 @@ export type DtrReportUncheckedUpdateInput = {
   reportingPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type DtrReportCreateManyInput = {
@@ -374,6 +401,7 @@ export type DtrReportCreateManyInput = {
   reportingPeriodEnd: Date | string
   totalRenderedMinutes: number
   reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId: string
   generatedAt?: Date | string
 }
 
@@ -397,6 +425,7 @@ export type DtrReportUncheckedUpdateManyInput = {
   reportingPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
@@ -416,6 +445,12 @@ export type DtrReportStudentIdMonthYearCompoundUniqueInput = {
   year: number
 }
 
+export type DtrReportUserIdMonthYearCompoundUniqueInput = {
+  userId: string
+  month: number
+  year: number
+}
+
 export type DtrReportCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   studentId?: Prisma.SortOrder
@@ -425,6 +460,7 @@ export type DtrReportCountOrderByAggregateInput = {
   reportingPeriodEnd?: Prisma.SortOrder
   totalRenderedMinutes?: Prisma.SortOrder
   reportSnapshot?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
 }
 
@@ -442,6 +478,7 @@ export type DtrReportMaxOrderByAggregateInput = {
   reportingPeriodStart?: Prisma.SortOrder
   reportingPeriodEnd?: Prisma.SortOrder
   totalRenderedMinutes?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
 }
 
@@ -453,6 +490,7 @@ export type DtrReportMinOrderByAggregateInput = {
   reportingPeriodStart?: Prisma.SortOrder
   reportingPeriodEnd?: Prisma.SortOrder
   totalRenderedMinutes?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   generatedAt?: Prisma.SortOrder
 }
 
@@ -460,6 +498,53 @@ export type DtrReportSumOrderByAggregateInput = {
   month?: Prisma.SortOrder
   year?: Prisma.SortOrder
   totalRenderedMinutes?: Prisma.SortOrder
+}
+
+export type DtrReportNullableScalarRelationFilter = {
+  is?: Prisma.DtrReportWhereInput | null
+  isNot?: Prisma.DtrReportWhereInput | null
+}
+
+export type DtrReportCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.DtrReportCreateWithoutUserInput, Prisma.DtrReportUncheckedCreateWithoutUserInput> | Prisma.DtrReportCreateWithoutUserInput[] | Prisma.DtrReportUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.DtrReportCreateOrConnectWithoutUserInput | Prisma.DtrReportCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.DtrReportCreateManyUserInputEnvelope
+  connect?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+}
+
+export type DtrReportUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.DtrReportCreateWithoutUserInput, Prisma.DtrReportUncheckedCreateWithoutUserInput> | Prisma.DtrReportCreateWithoutUserInput[] | Prisma.DtrReportUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.DtrReportCreateOrConnectWithoutUserInput | Prisma.DtrReportCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.DtrReportCreateManyUserInputEnvelope
+  connect?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+}
+
+export type DtrReportUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.DtrReportCreateWithoutUserInput, Prisma.DtrReportUncheckedCreateWithoutUserInput> | Prisma.DtrReportCreateWithoutUserInput[] | Prisma.DtrReportUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.DtrReportCreateOrConnectWithoutUserInput | Prisma.DtrReportCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.DtrReportUpsertWithWhereUniqueWithoutUserInput | Prisma.DtrReportUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.DtrReportCreateManyUserInputEnvelope
+  set?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+  disconnect?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+  delete?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+  connect?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+  update?: Prisma.DtrReportUpdateWithWhereUniqueWithoutUserInput | Prisma.DtrReportUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.DtrReportUpdateManyWithWhereWithoutUserInput | Prisma.DtrReportUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.DtrReportScalarWhereInput | Prisma.DtrReportScalarWhereInput[]
+}
+
+export type DtrReportUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.DtrReportCreateWithoutUserInput, Prisma.DtrReportUncheckedCreateWithoutUserInput> | Prisma.DtrReportCreateWithoutUserInput[] | Prisma.DtrReportUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.DtrReportCreateOrConnectWithoutUserInput | Prisma.DtrReportCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.DtrReportUpsertWithWhereUniqueWithoutUserInput | Prisma.DtrReportUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.DtrReportCreateManyUserInputEnvelope
+  set?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+  disconnect?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+  delete?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+  connect?: Prisma.DtrReportWhereUniqueInput | Prisma.DtrReportWhereUniqueInput[]
+  update?: Prisma.DtrReportUpdateWithWhereUniqueWithoutUserInput | Prisma.DtrReportUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.DtrReportUpdateManyWithWhereWithoutUserInput | Prisma.DtrReportUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.DtrReportScalarWhereInput | Prisma.DtrReportScalarWhereInput[]
 }
 
 export type DtrReportCreateNestedManyWithoutStudentInput = {
@@ -504,6 +589,90 @@ export type DtrReportUncheckedUpdateManyWithoutStudentNestedInput = {
   deleteMany?: Prisma.DtrReportScalarWhereInput | Prisma.DtrReportScalarWhereInput[]
 }
 
+export type DtrReportCreateNestedOneWithoutDocumentsInput = {
+  create?: Prisma.XOR<Prisma.DtrReportCreateWithoutDocumentsInput, Prisma.DtrReportUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.DtrReportCreateOrConnectWithoutDocumentsInput
+  connect?: Prisma.DtrReportWhereUniqueInput
+}
+
+export type DtrReportUpdateOneWithoutDocumentsNestedInput = {
+  create?: Prisma.XOR<Prisma.DtrReportCreateWithoutDocumentsInput, Prisma.DtrReportUncheckedCreateWithoutDocumentsInput>
+  connectOrCreate?: Prisma.DtrReportCreateOrConnectWithoutDocumentsInput
+  upsert?: Prisma.DtrReportUpsertWithoutDocumentsInput
+  disconnect?: Prisma.DtrReportWhereInput | boolean
+  delete?: Prisma.DtrReportWhereInput | boolean
+  connect?: Prisma.DtrReportWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.DtrReportUpdateToOneWithWhereWithoutDocumentsInput, Prisma.DtrReportUpdateWithoutDocumentsInput>, Prisma.DtrReportUncheckedUpdateWithoutDocumentsInput>
+}
+
+export type DtrReportCreateWithoutUserInput = {
+  id?: string
+  month: number
+  year: number
+  reportingPeriodStart: Date | string
+  reportingPeriodEnd: Date | string
+  totalRenderedMinutes: number
+  reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  generatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutReportsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutReportInput
+}
+
+export type DtrReportUncheckedCreateWithoutUserInput = {
+  id?: string
+  studentId: string
+  month: number
+  year: number
+  reportingPeriodStart: Date | string
+  reportingPeriodEnd: Date | string
+  totalRenderedMinutes: number
+  reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  generatedAt?: Date | string
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutReportInput
+}
+
+export type DtrReportCreateOrConnectWithoutUserInput = {
+  where: Prisma.DtrReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.DtrReportCreateWithoutUserInput, Prisma.DtrReportUncheckedCreateWithoutUserInput>
+}
+
+export type DtrReportCreateManyUserInputEnvelope = {
+  data: Prisma.DtrReportCreateManyUserInput | Prisma.DtrReportCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type DtrReportUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.DtrReportWhereUniqueInput
+  update: Prisma.XOR<Prisma.DtrReportUpdateWithoutUserInput, Prisma.DtrReportUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.DtrReportCreateWithoutUserInput, Prisma.DtrReportUncheckedCreateWithoutUserInput>
+}
+
+export type DtrReportUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.DtrReportWhereUniqueInput
+  data: Prisma.XOR<Prisma.DtrReportUpdateWithoutUserInput, Prisma.DtrReportUncheckedUpdateWithoutUserInput>
+}
+
+export type DtrReportUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.DtrReportScalarWhereInput
+  data: Prisma.XOR<Prisma.DtrReportUpdateManyMutationInput, Prisma.DtrReportUncheckedUpdateManyWithoutUserInput>
+}
+
+export type DtrReportScalarWhereInput = {
+  AND?: Prisma.DtrReportScalarWhereInput | Prisma.DtrReportScalarWhereInput[]
+  OR?: Prisma.DtrReportScalarWhereInput[]
+  NOT?: Prisma.DtrReportScalarWhereInput | Prisma.DtrReportScalarWhereInput[]
+  id?: Prisma.UuidFilter<"DtrReport"> | string
+  studentId?: Prisma.UuidFilter<"DtrReport"> | string
+  month?: Prisma.IntFilter<"DtrReport"> | number
+  year?: Prisma.IntFilter<"DtrReport"> | number
+  reportingPeriodStart?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
+  reportingPeriodEnd?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
+  totalRenderedMinutes?: Prisma.IntFilter<"DtrReport"> | number
+  reportSnapshot?: Prisma.JsonFilter<"DtrReport">
+  userId?: Prisma.UuidFilter<"DtrReport"> | string
+  generatedAt?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
+}
+
 export type DtrReportCreateWithoutStudentInput = {
   id?: string
   month: number
@@ -513,6 +682,8 @@ export type DtrReportCreateWithoutStudentInput = {
   totalRenderedMinutes: number
   reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
   generatedAt?: Date | string
+  user: Prisma.AppUserCreateNestedOneWithoutReportsInput
+  documents?: Prisma.DocumentCreateNestedManyWithoutReportInput
 }
 
 export type DtrReportUncheckedCreateWithoutStudentInput = {
@@ -523,7 +694,9 @@ export type DtrReportUncheckedCreateWithoutStudentInput = {
   reportingPeriodEnd: Date | string
   totalRenderedMinutes: number
   reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId: string
   generatedAt?: Date | string
+  documents?: Prisma.DocumentUncheckedCreateNestedManyWithoutReportInput
 }
 
 export type DtrReportCreateOrConnectWithoutStudentInput = {
@@ -552,19 +725,122 @@ export type DtrReportUpdateManyWithWhereWithoutStudentInput = {
   data: Prisma.XOR<Prisma.DtrReportUpdateManyMutationInput, Prisma.DtrReportUncheckedUpdateManyWithoutStudentInput>
 }
 
-export type DtrReportScalarWhereInput = {
-  AND?: Prisma.DtrReportScalarWhereInput | Prisma.DtrReportScalarWhereInput[]
-  OR?: Prisma.DtrReportScalarWhereInput[]
-  NOT?: Prisma.DtrReportScalarWhereInput | Prisma.DtrReportScalarWhereInput[]
-  id?: Prisma.UuidFilter<"DtrReport"> | string
-  studentId?: Prisma.UuidFilter<"DtrReport"> | string
-  month?: Prisma.IntFilter<"DtrReport"> | number
-  year?: Prisma.IntFilter<"DtrReport"> | number
-  reportingPeriodStart?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
-  reportingPeriodEnd?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
-  totalRenderedMinutes?: Prisma.IntFilter<"DtrReport"> | number
-  reportSnapshot?: Prisma.JsonFilter<"DtrReport">
-  generatedAt?: Prisma.DateTimeFilter<"DtrReport"> | Date | string
+export type DtrReportCreateWithoutDocumentsInput = {
+  id?: string
+  month: number
+  year: number
+  reportingPeriodStart: Date | string
+  reportingPeriodEnd: Date | string
+  totalRenderedMinutes: number
+  reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  generatedAt?: Date | string
+  student: Prisma.StudentCreateNestedOneWithoutReportsInput
+  user: Prisma.AppUserCreateNestedOneWithoutReportsInput
+}
+
+export type DtrReportUncheckedCreateWithoutDocumentsInput = {
+  id?: string
+  studentId: string
+  month: number
+  year: number
+  reportingPeriodStart: Date | string
+  reportingPeriodEnd: Date | string
+  totalRenderedMinutes: number
+  reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId: string
+  generatedAt?: Date | string
+}
+
+export type DtrReportCreateOrConnectWithoutDocumentsInput = {
+  where: Prisma.DtrReportWhereUniqueInput
+  create: Prisma.XOR<Prisma.DtrReportCreateWithoutDocumentsInput, Prisma.DtrReportUncheckedCreateWithoutDocumentsInput>
+}
+
+export type DtrReportUpsertWithoutDocumentsInput = {
+  update: Prisma.XOR<Prisma.DtrReportUpdateWithoutDocumentsInput, Prisma.DtrReportUncheckedUpdateWithoutDocumentsInput>
+  create: Prisma.XOR<Prisma.DtrReportCreateWithoutDocumentsInput, Prisma.DtrReportUncheckedCreateWithoutDocumentsInput>
+  where?: Prisma.DtrReportWhereInput
+}
+
+export type DtrReportUpdateToOneWithWhereWithoutDocumentsInput = {
+  where?: Prisma.DtrReportWhereInput
+  data: Prisma.XOR<Prisma.DtrReportUpdateWithoutDocumentsInput, Prisma.DtrReportUncheckedUpdateWithoutDocumentsInput>
+}
+
+export type DtrReportUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  month?: Prisma.IntFieldUpdateOperationsInput | number
+  year?: Prisma.IntFieldUpdateOperationsInput | number
+  reportingPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reportingPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutReportsNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutReportsNestedInput
+}
+
+export type DtrReportUncheckedUpdateWithoutDocumentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  month?: Prisma.IntFieldUpdateOperationsInput | number
+  year?: Prisma.IntFieldUpdateOperationsInput | number
+  reportingPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reportingPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type DtrReportCreateManyUserInput = {
+  id?: string
+  studentId: string
+  month: number
+  year: number
+  reportingPeriodStart: Date | string
+  reportingPeriodEnd: Date | string
+  totalRenderedMinutes: number
+  reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  generatedAt?: Date | string
+}
+
+export type DtrReportUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  month?: Prisma.IntFieldUpdateOperationsInput | number
+  year?: Prisma.IntFieldUpdateOperationsInput | number
+  reportingPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reportingPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  student?: Prisma.StudentUpdateOneRequiredWithoutReportsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutReportNestedInput
+}
+
+export type DtrReportUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  month?: Prisma.IntFieldUpdateOperationsInput | number
+  year?: Prisma.IntFieldUpdateOperationsInput | number
+  reportingPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reportingPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutReportNestedInput
+}
+
+export type DtrReportUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  studentId?: Prisma.StringFieldUpdateOperationsInput | string
+  month?: Prisma.IntFieldUpdateOperationsInput | number
+  year?: Prisma.IntFieldUpdateOperationsInput | number
+  reportingPeriodStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  reportingPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 export type DtrReportCreateManyStudentInput = {
@@ -575,6 +851,7 @@ export type DtrReportCreateManyStudentInput = {
   reportingPeriodEnd: Date | string
   totalRenderedMinutes: number
   reportSnapshot: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId: string
   generatedAt?: Date | string
 }
 
@@ -587,6 +864,8 @@ export type DtrReportUpdateWithoutStudentInput = {
   totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.AppUserUpdateOneRequiredWithoutReportsNestedInput
+  documents?: Prisma.DocumentUpdateManyWithoutReportNestedInput
 }
 
 export type DtrReportUncheckedUpdateWithoutStudentInput = {
@@ -597,7 +876,9 @@ export type DtrReportUncheckedUpdateWithoutStudentInput = {
   reportingPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  documents?: Prisma.DocumentUncheckedUpdateManyWithoutReportNestedInput
 }
 
 export type DtrReportUncheckedUpdateManyWithoutStudentInput = {
@@ -608,9 +889,39 @@ export type DtrReportUncheckedUpdateManyWithoutStudentInput = {
   reportingPeriodEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   totalRenderedMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   reportSnapshot?: Prisma.JsonNullValueInput | runtime.InputJsonValue
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   generatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type DtrReportCountOutputType
+ */
+
+export type DtrReportCountOutputType = {
+  documents: number
+}
+
+export type DtrReportCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  documents?: boolean | DtrReportCountOutputTypeCountDocumentsArgs
+}
+
+/**
+ * DtrReportCountOutputType without action
+ */
+export type DtrReportCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the DtrReportCountOutputType
+   */
+  select?: Prisma.DtrReportCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * DtrReportCountOutputType without action
+ */
+export type DtrReportCountOutputTypeCountDocumentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.DocumentWhereInput
+}
 
 
 export type DtrReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -622,8 +933,12 @@ export type DtrReportSelect<ExtArgs extends runtime.Types.Extensions.InternalArg
   reportingPeriodEnd?: boolean
   totalRenderedMinutes?: boolean
   reportSnapshot?: boolean
+  userId?: boolean
   generatedAt?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
+  documents?: boolean | Prisma.DtrReport$documentsArgs<ExtArgs>
+  _count?: boolean | Prisma.DtrReportCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dtrReport"]>
 
 export type DtrReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -635,8 +950,10 @@ export type DtrReportSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Ext
   reportingPeriodEnd?: boolean
   totalRenderedMinutes?: boolean
   reportSnapshot?: boolean
+  userId?: boolean
   generatedAt?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dtrReport"]>
 
 export type DtrReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -648,8 +965,10 @@ export type DtrReportSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Ext
   reportingPeriodEnd?: boolean
   totalRenderedMinutes?: boolean
   reportSnapshot?: boolean
+  userId?: boolean
   generatedAt?: boolean
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["dtrReport"]>
 
 export type DtrReportSelectScalar = {
@@ -661,24 +980,32 @@ export type DtrReportSelectScalar = {
   reportingPeriodEnd?: boolean
   totalRenderedMinutes?: boolean
   reportSnapshot?: boolean
+  userId?: boolean
   generatedAt?: boolean
 }
 
-export type DtrReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "month" | "year" | "reportingPeriodStart" | "reportingPeriodEnd" | "totalRenderedMinutes" | "reportSnapshot" | "generatedAt", ExtArgs["result"]["dtrReport"]>
+export type DtrReportOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "studentId" | "month" | "year" | "reportingPeriodStart" | "reportingPeriodEnd" | "totalRenderedMinutes" | "reportSnapshot" | "userId" | "generatedAt", ExtArgs["result"]["dtrReport"]>
 export type DtrReportInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
+  documents?: boolean | Prisma.DtrReport$documentsArgs<ExtArgs>
+  _count?: boolean | Prisma.DtrReportCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type DtrReportIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }
 export type DtrReportIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   student?: boolean | Prisma.StudentDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }
 
 export type $DtrReportPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "DtrReport"
   objects: {
     student: Prisma.$StudentPayload<ExtArgs>
+    user: Prisma.$AppUserPayload<ExtArgs>
+    documents: Prisma.$DocumentPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -689,6 +1016,7 @@ export type $DtrReportPayload<ExtArgs extends runtime.Types.Extensions.InternalA
     reportingPeriodEnd: Date
     totalRenderedMinutes: number
     reportSnapshot: runtime.JsonValue
+    userId: string
     generatedAt: Date
   }, ExtArgs["result"]["dtrReport"]>
   composites: {}
@@ -1085,6 +1413,8 @@ readonly fields: DtrReportFieldRefs;
 export interface Prisma__DtrReportClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   student<T extends Prisma.StudentDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.StudentDefaultArgs<ExtArgs>>): Prisma.Prisma__StudentClient<runtime.Types.Result.GetResult<Prisma.$StudentPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.AppUserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AppUserDefaultArgs<ExtArgs>>): Prisma.Prisma__AppUserClient<runtime.Types.Result.GetResult<Prisma.$AppUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  documents<T extends Prisma.DtrReport$documentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DtrReport$documentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$DocumentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1122,6 +1452,7 @@ export interface DtrReportFieldRefs {
   readonly reportingPeriodEnd: Prisma.FieldRef<"DtrReport", 'DateTime'>
   readonly totalRenderedMinutes: Prisma.FieldRef<"DtrReport", 'Int'>
   readonly reportSnapshot: Prisma.FieldRef<"DtrReport", 'Json'>
+  readonly userId: Prisma.FieldRef<"DtrReport", 'String'>
   readonly generatedAt: Prisma.FieldRef<"DtrReport", 'DateTime'>
 }
     
@@ -1521,6 +1852,30 @@ export type DtrReportDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.Int
    * Limit how many DtrReports to delete.
    */
   limit?: number
+}
+
+/**
+ * DtrReport.documents
+ */
+export type DtrReport$documentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Document
+   */
+  select?: Prisma.DocumentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Document
+   */
+  omit?: Prisma.DocumentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.DocumentInclude<ExtArgs> | null
+  where?: Prisma.DocumentWhereInput
+  orderBy?: Prisma.DocumentOrderByWithRelationInput | Prisma.DocumentOrderByWithRelationInput[]
+  cursor?: Prisma.DocumentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.DocumentScalarFieldEnum | Prisma.DocumentScalarFieldEnum[]
 }
 
 /**

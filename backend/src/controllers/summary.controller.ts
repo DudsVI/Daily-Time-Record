@@ -4,6 +4,7 @@ import {
   weeklyQuerySchema,
 } from "../schemas/summary.schema.js";
 import { summaryService } from "../services/summary.service.js";
+import { getAuthUserId } from "../utils/auth.js";
 import { getStringParam } from "../utils/request.js";
 
 export const summaryController = {
@@ -14,8 +15,9 @@ export const summaryController = {
   ): Promise<void> {
     try {
       const studentId = getStringParam(request, "studentId");
+      const userId = getAuthUserId(request);
       const summary = await summaryService.weekly(
-        studentId,
+        userId,
         weeklyQuerySchema.parse(request.query),
       );
       response.status(200).json(summary);
@@ -31,8 +33,9 @@ export const summaryController = {
   ): Promise<void> {
     try {
       const studentId = getStringParam(request, "studentId");
+      const userId = getAuthUserId(request);
       const summary = await summaryService.monthly(
-        studentId,
+        userId,
         monthlyQuerySchema.parse(request.query),
       );
       response.status(200).json(summary);
@@ -48,7 +51,8 @@ export const summaryController = {
   ): Promise<void> {
     try {
       const studentId = getStringParam(request, "studentId");
-      const summary = await summaryService.overall(studentId);
+      const userId = getAuthUserId(request);
+      const summary = await summaryService.overall(userId);
       response.status(200).json(summary);
     } catch (error) {
       next(error);

@@ -4,6 +4,7 @@ import type {
   CompanyUpdateInput,
 } from "../schemas/company.schema.js";
 import { companyService } from "../services/company.service.js";
+import { getAuthUserId } from "../utils/auth.js";
 import { getStringParam } from "../utils/request.js";
 
 export const companyController = {
@@ -13,8 +14,10 @@ export const companyController = {
     next: NextFunction,
   ): Promise<void> {
     try {
+      const userId = getAuthUserId(request);
       const company = await companyService.create(
         request.body as CompanyCreateInput,
+        userId,
       );
       response.status(201).json(company);
     } catch (error) {
@@ -29,7 +32,11 @@ export const companyController = {
   ): Promise<void> {
     try {
       const studentId = getStringParam(request, "studentId");
-      const company = await companyService.findByStudentId(studentId);
+      const userId = getAuthUserId(request);
+      const company = await companyService.findByStudentId(
+        studentId,
+        userId,
+      );
       response.status(200).json(company);
     } catch (error) {
       next(error);
@@ -43,8 +50,10 @@ export const companyController = {
   ): Promise<void> {
     try {
       const studentId = getStringParam(request, "studentId");
+      const userId = getAuthUserId(request);
       const company = await companyService.update(
         studentId,
+        userId,
         request.body as CompanyUpdateInput,
       );
       response.status(200).json(company);
@@ -60,7 +69,8 @@ export const companyController = {
   ): Promise<void> {
     try {
       const studentId = getStringParam(request, "studentId");
-      await companyService.delete(studentId);
+      const userId = getAuthUserId(request);
+      await companyService.delete(studentId, userId);
       response.status(204).send();
     } catch (error) {
       next(error);

@@ -5,6 +5,7 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+  schemas  = ["public", "auth"]
 }
 
 enum AttendanceStatus {
@@ -15,6 +16,37 @@ enum AttendanceStatus {
   REST_DAY
 
   @@map("attendance_status")
+  @@schema("public")
+}
+
+model AppUser {
+  id          String       @id @db.Uuid
+  email       String       @unique
+  displayName String?      @map("display_name")
+  isActive    Boolean      @default(true) @map("is_active")
+  createdAt   DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student     Student?
+  companies   Company[]
+  attendance  Attendance[]
+  breaks      BreakRecord[]
+  reports     DtrReport[]
+  settings    SystemSettings?
+  documents   Document[]
+
+  @@map("app_users")
+  @@schema("public")
+}
+
+model AppConfig {
+  id            String   @id @default("00000000-0000-0000-0000-000000000002") @db.Uuid
+  maxUsers      Int      @default(1) @map("max_users")
+  setupComplete Boolean  @default(false) @map("setup_complete")
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("app_config")
+  @@schema("public")
 }
 
 model Student {
@@ -24,13 +56,17 @@ model Student {
   courseSection   String       @map("course_section")
   schoolName      String       @map("school_name")
   requiredOjtHours Int         @map("required_ojt_hours")
+  userId           String      @unique @map("user_id") @db.Uuid
   createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
   company         Company?
   attendance      Attendance[]
   reports         DtrReport[]
+  user            AppUser      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("students")
+  @@schema("public")
 }
 
 model Company {
@@ -39,11 +75,16 @@ model Company {
   companyName    String   @map("company_name")
   department     String
   supervisorName String   @map("supervisor_name")
+  userId         String   @map("user_id") @db.Uuid
   createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
   student        Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  user           AppUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@unique([userId])
+  @@index([userId])
   @@map("companies")
+  @@schema("public")
 }
 
 model Attendance {
@@ -55,13 +96,18 @@ model Attendance {
   status          AttendanceStatus
   renderedMinutes Int               @default(0) @map("rendered_minutes")
   remarks         String?
+  userId          String            @map("user_id") @db.Uuid
   createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
   student         Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
   breaks          BreakRecord[]
+  user            AppUser           @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([studentId, workDate])
+  @@unique([userId, workDate])
+  @@index([userId])
   @@map("attendance")
+  @@schema("public")
 }
 
 model BreakRecord {
@@ -70,9 +116,13 @@ model BreakRecord {
   breakStart      DateTime   @map("break_start") @db.Time(6)
   breakEnd        DateTime   @map("break_end") @db.Time(6)
   durationMinutes Int        @map("duration_minutes")
+  userId          String     @map("user_id") @db.Uuid
   attendance      Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+  user            AppUser    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("break_records")
+  @@schema("public")
 }
 
 model DtrReport {
@@ -84,21 +134,50 @@ model DtrReport {
   reportingPeriodEnd    DateTime @map("reporting_period_end") @db.Date
   totalRenderedMinutes  Int      @map("total_rendered_minutes")
   reportSnapshot        Json     @map("report_snapshot") @db.JsonB
+  userId                String   @map("user_id") @db.Uuid
   generatedAt           DateTime @default(now()) @map("generated_at") @db.Timestamptz(6)
   student               Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  user                  AppUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  documents             Document[]
 
   @@unique([studentId, month, year])
+  @@unique([userId, month, year])
+  @@index([userId])
   @@map("dtr_reports")
+  @@schema("public")
+}
+
+model Document {
+  id          String    @id @default(uuid()) @db.Uuid
+  userId      String    @map("user_id") @db.Uuid
+  reportId    String?   @map("report_id") @db.Uuid
+  storagePath String    @unique @map("storage_path")
+  fileName    String    @map("file_name")
+  mimeType    String    @map("mime_type")
+  sizeBytes   Int       @map("size_bytes")
+  createdAt   DateTime  @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt   DateTime  @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user        AppUser   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  report      DtrReport? @relation(fields: [reportId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([reportId])
+  @@map("documents")
+  @@schema("public")
 }
 
 model SystemSettings {
-  id                String   @id @default("00000000-0000-0000-0000-000000000001") @db.Uuid
+  id                String   @id @default(uuid()) @db.Uuid
   requiredOjtHours  Int      @map("required_ojt_hours")
   certificationText String   @map("certification_text")
   paperSize         String   @default("A4") @map("paper_size")
   weeklyStartDay    Int      @default(1) @map("weekly_start_day")
+  userId            String   @unique @map("user_id") @db.Uuid
   createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  user              AppUser  @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([userId])
   @@map("system_settings")
+  @@schema("public")
 }

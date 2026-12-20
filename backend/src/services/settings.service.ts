@@ -2,12 +2,10 @@ import { prisma } from "../lib/prisma.js";
 import type { SettingsUpsertInput } from "../schemas/settings.schema.js";
 import { AppError } from "../utils/app-error.js";
 
-const SINGLETON_ID = "00000000-0000-0000-0000-000000000001";
-
 export const settingsService = {
-  async get() {
+  async get(userId: string) {
     const settings = await prisma.systemSettings.findUnique({
-      where: { id: SINGLETON_ID },
+      where: { userId },
     });
 
     if (!settings) {
@@ -17,11 +15,11 @@ export const settingsService = {
     return settings;
   },
 
-  upsert(input: SettingsUpsertInput) {
+  upsert(userId: string, input: SettingsUpsertInput) {
     return prisma.systemSettings.upsert({
-      where: { id: SINGLETON_ID },
+      where: { userId },
       create: {
-        id: SINGLETON_ID,
+        userId,
         ...input,
       },
       update: input,

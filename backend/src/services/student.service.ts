@@ -6,23 +6,27 @@ import type {
 import { AppError } from "../utils/app-error.js";
 
 export const studentService = {
-  create(input: StudentCreateInput) {
+  create(input: StudentCreateInput, userId: string) {
     return prisma.student.create({
-      data: input,
+      data: {
+        ...input,
+        userId,
+      },
     });
   },
 
-  findMany() {
+  findMany(userId: string) {
     return prisma.student.findMany({
+      where: { userId },
       orderBy: {
         createdAt: "desc",
       },
     });
   },
 
-  async findById(id: string) {
-    const student = await prisma.student.findUnique({
-      where: { id },
+  async findById(id: string, userId: string) {
+    const student = await prisma.student.findFirst({
+      where: { id, userId },
     });
 
     if (!student) {
@@ -32,14 +36,34 @@ export const studentService = {
     return student;
   },
 
-  update(id: string, input: StudentUpdateInput) {
+  async update(
+    id: string,
+    userId: string,
+    input: StudentUpdateInput,
+  ) {
+    const current = await prisma.student.findFirst({
+      where: { id, userId },
+    });
+
+    if (!current) {
+      throw new AppError(404, "Student not found");
+    }
+
     return prisma.student.update({
       where: { id },
       data: input,
     });
   },
 
-  delete(id: string) {
+  async delete(id: string, userId: string) {
+    const current = await prisma.student.findFirst({
+      where: { id, userId },
+    });
+
+    if (!current) {
+      throw new AppError(404, "Student not found");
+    }
+
     return prisma.student.delete({
       where: { id },
     });

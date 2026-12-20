@@ -42,6 +42,7 @@ export type SystemSettingsMinAggregateOutputType = {
   certificationText: string | null
   paperSize: string | null
   weeklyStartDay: number | null
+  userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -52,6 +53,7 @@ export type SystemSettingsMaxAggregateOutputType = {
   certificationText: string | null
   paperSize: string | null
   weeklyStartDay: number | null
+  userId: string | null
   createdAt: Date | null
   updatedAt: Date | null
 }
@@ -62,6 +64,7 @@ export type SystemSettingsCountAggregateOutputType = {
   certificationText: number
   paperSize: number
   weeklyStartDay: number
+  userId: number
   createdAt: number
   updatedAt: number
   _all: number
@@ -84,6 +87,7 @@ export type SystemSettingsMinAggregateInputType = {
   certificationText?: true
   paperSize?: true
   weeklyStartDay?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -94,6 +98,7 @@ export type SystemSettingsMaxAggregateInputType = {
   certificationText?: true
   paperSize?: true
   weeklyStartDay?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
 }
@@ -104,6 +109,7 @@ export type SystemSettingsCountAggregateInputType = {
   certificationText?: true
   paperSize?: true
   weeklyStartDay?: true
+  userId?: true
   createdAt?: true
   updatedAt?: true
   _all?: true
@@ -201,6 +207,7 @@ export type SystemSettingsGroupByOutputType = {
   certificationText: string
   paperSize: string
   weeklyStartDay: number
+  userId: string
   createdAt: Date
   updatedAt: Date
   _count: SystemSettingsCountAggregateOutputType | null
@@ -234,8 +241,10 @@ export type SystemSettingsWhereInput = {
   certificationText?: Prisma.StringFilter<"SystemSettings"> | string
   paperSize?: Prisma.StringFilter<"SystemSettings"> | string
   weeklyStartDay?: Prisma.IntFilter<"SystemSettings"> | number
+  userId?: Prisma.UuidFilter<"SystemSettings"> | string
   createdAt?: Prisma.DateTimeFilter<"SystemSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SystemSettings"> | Date | string
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
 }
 
 export type SystemSettingsOrderByWithRelationInput = {
@@ -244,12 +253,15 @@ export type SystemSettingsOrderByWithRelationInput = {
   certificationText?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   weeklyStartDay?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  user?: Prisma.AppUserOrderByWithRelationInput
 }
 
 export type SystemSettingsWhereUniqueInput = Prisma.AtLeast<{
   id?: string
+  userId?: string
   AND?: Prisma.SystemSettingsWhereInput | Prisma.SystemSettingsWhereInput[]
   OR?: Prisma.SystemSettingsWhereInput[]
   NOT?: Prisma.SystemSettingsWhereInput | Prisma.SystemSettingsWhereInput[]
@@ -259,7 +271,8 @@ export type SystemSettingsWhereUniqueInput = Prisma.AtLeast<{
   weeklyStartDay?: Prisma.IntFilter<"SystemSettings"> | number
   createdAt?: Prisma.DateTimeFilter<"SystemSettings"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"SystemSettings"> | Date | string
-}, "id">
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
+}, "id" | "userId">
 
 export type SystemSettingsOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -267,6 +280,7 @@ export type SystemSettingsOrderByWithAggregationInput = {
   certificationText?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   weeklyStartDay?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   _count?: Prisma.SystemSettingsCountOrderByAggregateInput
@@ -285,6 +299,7 @@ export type SystemSettingsScalarWhereWithAggregatesInput = {
   certificationText?: Prisma.StringWithAggregatesFilter<"SystemSettings"> | string
   paperSize?: Prisma.StringWithAggregatesFilter<"SystemSettings"> | string
   weeklyStartDay?: Prisma.IntWithAggregatesFilter<"SystemSettings"> | number
+  userId?: Prisma.UuidWithAggregatesFilter<"SystemSettings"> | string
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"SystemSettings"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"SystemSettings"> | Date | string
 }
@@ -297,6 +312,7 @@ export type SystemSettingsCreateInput = {
   weeklyStartDay?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  user: Prisma.AppUserCreateNestedOneWithoutSettingsInput
 }
 
 export type SystemSettingsUncheckedCreateInput = {
@@ -305,6 +321,7 @@ export type SystemSettingsUncheckedCreateInput = {
   certificationText: string
   paperSize?: string
   weeklyStartDay?: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -317,6 +334,7 @@ export type SystemSettingsUpdateInput = {
   weeklyStartDay?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  user?: Prisma.AppUserUpdateOneRequiredWithoutSettingsNestedInput
 }
 
 export type SystemSettingsUncheckedUpdateInput = {
@@ -325,6 +343,7 @@ export type SystemSettingsUncheckedUpdateInput = {
   certificationText?: Prisma.StringFieldUpdateOperationsInput | string
   paperSize?: Prisma.StringFieldUpdateOperationsInput | string
   weeklyStartDay?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
@@ -335,6 +354,7 @@ export type SystemSettingsCreateManyInput = {
   certificationText: string
   paperSize?: string
   weeklyStartDay?: number
+  userId: string
   createdAt?: Date | string
   updatedAt?: Date | string
 }
@@ -355,8 +375,14 @@ export type SystemSettingsUncheckedUpdateManyInput = {
   certificationText?: Prisma.StringFieldUpdateOperationsInput | string
   paperSize?: Prisma.StringFieldUpdateOperationsInput | string
   weeklyStartDay?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SystemSettingsNullableScalarRelationFilter = {
+  is?: Prisma.SystemSettingsWhereInput | null
+  isNot?: Prisma.SystemSettingsWhereInput | null
 }
 
 export type SystemSettingsCountOrderByAggregateInput = {
@@ -365,6 +391,7 @@ export type SystemSettingsCountOrderByAggregateInput = {
   certificationText?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   weeklyStartDay?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -380,6 +407,7 @@ export type SystemSettingsMaxOrderByAggregateInput = {
   certificationText?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   weeklyStartDay?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -390,6 +418,7 @@ export type SystemSettingsMinOrderByAggregateInput = {
   certificationText?: Prisma.SortOrder
   paperSize?: Prisma.SortOrder
   weeklyStartDay?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
 }
@@ -397,6 +426,94 @@ export type SystemSettingsMinOrderByAggregateInput = {
 export type SystemSettingsSumOrderByAggregateInput = {
   requiredOjtHours?: Prisma.SortOrder
   weeklyStartDay?: Prisma.SortOrder
+}
+
+export type SystemSettingsCreateNestedOneWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.SystemSettingsCreateWithoutUserInput, Prisma.SystemSettingsUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.SystemSettingsCreateOrConnectWithoutUserInput
+  connect?: Prisma.SystemSettingsWhereUniqueInput
+}
+
+export type SystemSettingsUncheckedCreateNestedOneWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.SystemSettingsCreateWithoutUserInput, Prisma.SystemSettingsUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.SystemSettingsCreateOrConnectWithoutUserInput
+  connect?: Prisma.SystemSettingsWhereUniqueInput
+}
+
+export type SystemSettingsUpdateOneWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.SystemSettingsCreateWithoutUserInput, Prisma.SystemSettingsUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.SystemSettingsCreateOrConnectWithoutUserInput
+  upsert?: Prisma.SystemSettingsUpsertWithoutUserInput
+  disconnect?: Prisma.SystemSettingsWhereInput | boolean
+  delete?: Prisma.SystemSettingsWhereInput | boolean
+  connect?: Prisma.SystemSettingsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SystemSettingsUpdateToOneWithWhereWithoutUserInput, Prisma.SystemSettingsUpdateWithoutUserInput>, Prisma.SystemSettingsUncheckedUpdateWithoutUserInput>
+}
+
+export type SystemSettingsUncheckedUpdateOneWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.SystemSettingsCreateWithoutUserInput, Prisma.SystemSettingsUncheckedCreateWithoutUserInput>
+  connectOrCreate?: Prisma.SystemSettingsCreateOrConnectWithoutUserInput
+  upsert?: Prisma.SystemSettingsUpsertWithoutUserInput
+  disconnect?: Prisma.SystemSettingsWhereInput | boolean
+  delete?: Prisma.SystemSettingsWhereInput | boolean
+  connect?: Prisma.SystemSettingsWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.SystemSettingsUpdateToOneWithWhereWithoutUserInput, Prisma.SystemSettingsUpdateWithoutUserInput>, Prisma.SystemSettingsUncheckedUpdateWithoutUserInput>
+}
+
+export type SystemSettingsCreateWithoutUserInput = {
+  id?: string
+  requiredOjtHours: number
+  certificationText: string
+  paperSize?: string
+  weeklyStartDay?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SystemSettingsUncheckedCreateWithoutUserInput = {
+  id?: string
+  requiredOjtHours: number
+  certificationText: string
+  paperSize?: string
+  weeklyStartDay?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type SystemSettingsCreateOrConnectWithoutUserInput = {
+  where: Prisma.SystemSettingsWhereUniqueInput
+  create: Prisma.XOR<Prisma.SystemSettingsCreateWithoutUserInput, Prisma.SystemSettingsUncheckedCreateWithoutUserInput>
+}
+
+export type SystemSettingsUpsertWithoutUserInput = {
+  update: Prisma.XOR<Prisma.SystemSettingsUpdateWithoutUserInput, Prisma.SystemSettingsUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.SystemSettingsCreateWithoutUserInput, Prisma.SystemSettingsUncheckedCreateWithoutUserInput>
+  where?: Prisma.SystemSettingsWhereInput
+}
+
+export type SystemSettingsUpdateToOneWithWhereWithoutUserInput = {
+  where?: Prisma.SystemSettingsWhereInput
+  data: Prisma.XOR<Prisma.SystemSettingsUpdateWithoutUserInput, Prisma.SystemSettingsUncheckedUpdateWithoutUserInput>
+}
+
+export type SystemSettingsUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredOjtHours?: Prisma.IntFieldUpdateOperationsInput | number
+  certificationText?: Prisma.StringFieldUpdateOperationsInput | string
+  paperSize?: Prisma.StringFieldUpdateOperationsInput | string
+  weeklyStartDay?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
+export type SystemSettingsUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  requiredOjtHours?: Prisma.IntFieldUpdateOperationsInput | number
+  certificationText?: Prisma.StringFieldUpdateOperationsInput | string
+  paperSize?: Prisma.StringFieldUpdateOperationsInput | string
+  weeklyStartDay?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -407,8 +524,10 @@ export type SystemSettingsSelect<ExtArgs extends runtime.Types.Extensions.Intern
   certificationText?: boolean
   paperSize?: boolean
   weeklyStartDay?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["systemSettings"]>
 
 export type SystemSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -417,8 +536,10 @@ export type SystemSettingsSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   certificationText?: boolean
   paperSize?: boolean
   weeklyStartDay?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["systemSettings"]>
 
 export type SystemSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -427,8 +548,10 @@ export type SystemSettingsSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   certificationText?: boolean
   paperSize?: boolean
   weeklyStartDay?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["systemSettings"]>
 
 export type SystemSettingsSelectScalar = {
@@ -437,21 +560,34 @@ export type SystemSettingsSelectScalar = {
   certificationText?: boolean
   paperSize?: boolean
   weeklyStartDay?: boolean
+  userId?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type SystemSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requiredOjtHours" | "certificationText" | "paperSize" | "weeklyStartDay" | "createdAt" | "updatedAt", ExtArgs["result"]["systemSettings"]>
+export type SystemSettingsOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "requiredOjtHours" | "certificationText" | "paperSize" | "weeklyStartDay" | "userId" | "createdAt" | "updatedAt", ExtArgs["result"]["systemSettings"]>
+export type SystemSettingsInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
+}
+export type SystemSettingsIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
+}
+export type SystemSettingsIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
+}
 
 export type $SystemSettingsPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "SystemSettings"
-  objects: {}
+  objects: {
+    user: Prisma.$AppUserPayload<ExtArgs>
+  }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
     requiredOjtHours: number
     certificationText: string
     paperSize: string
     weeklyStartDay: number
+    userId: string
     createdAt: Date
     updatedAt: Date
   }, ExtArgs["result"]["systemSettings"]>
@@ -848,6 +984,7 @@ readonly fields: SystemSettingsFieldRefs;
  */
 export interface Prisma__SystemSettingsClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  user<T extends Prisma.AppUserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AppUserDefaultArgs<ExtArgs>>): Prisma.Prisma__AppUserClient<runtime.Types.Result.GetResult<Prisma.$AppUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -882,6 +1019,7 @@ export interface SystemSettingsFieldRefs {
   readonly certificationText: Prisma.FieldRef<"SystemSettings", 'String'>
   readonly paperSize: Prisma.FieldRef<"SystemSettings", 'String'>
   readonly weeklyStartDay: Prisma.FieldRef<"SystemSettings", 'Int'>
+  readonly userId: Prisma.FieldRef<"SystemSettings", 'String'>
   readonly createdAt: Prisma.FieldRef<"SystemSettings", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"SystemSettings", 'DateTime'>
 }
@@ -901,6 +1039,10 @@ export type SystemSettingsFindUniqueArgs<ExtArgs extends runtime.Types.Extension
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
+  /**
    * Filter, which SystemSettings to fetch.
    */
   where: Prisma.SystemSettingsWhereUniqueInput
@@ -919,6 +1061,10 @@ export type SystemSettingsFindUniqueOrThrowArgs<ExtArgs extends runtime.Types.Ex
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
+  /**
    * Filter, which SystemSettings to fetch.
    */
   where: Prisma.SystemSettingsWhereUniqueInput
@@ -936,6 +1082,10 @@ export type SystemSettingsFindFirstArgs<ExtArgs extends runtime.Types.Extensions
    * Omit specific fields from the SystemSettings
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
   /**
    * Filter, which SystemSettings to fetch.
    */
@@ -985,6 +1135,10 @@ export type SystemSettingsFindFirstOrThrowArgs<ExtArgs extends runtime.Types.Ext
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
+  /**
    * Filter, which SystemSettings to fetch.
    */
   where?: Prisma.SystemSettingsWhereInput
@@ -1032,6 +1186,10 @@ export type SystemSettingsFindManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Omit specific fields from the SystemSettings
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
   /**
    * Filter, which SystemSettings to fetch.
    */
@@ -1081,6 +1239,10 @@ export type SystemSettingsCreateArgs<ExtArgs extends runtime.Types.Extensions.In
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
   /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
+  /**
    * The data needed to create a SystemSettings.
    */
   data: Prisma.XOR<Prisma.SystemSettingsCreateInput, Prisma.SystemSettingsUncheckedCreateInput>
@@ -1114,6 +1276,10 @@ export type SystemSettingsCreateManyAndReturnArgs<ExtArgs extends runtime.Types.
    */
   data: Prisma.SystemSettingsCreateManyInput | Prisma.SystemSettingsCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1128,6 +1294,10 @@ export type SystemSettingsUpdateArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the SystemSettings
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
   /**
    * The data needed to update a SystemSettings.
    */
@@ -1180,6 +1350,10 @@ export type SystemSettingsUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.
    * Limit how many SystemSettings to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -1194,6 +1368,10 @@ export type SystemSettingsUpsertArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the SystemSettings
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
   /**
    * The filter to search for the SystemSettings to update in case it exists.
    */
@@ -1220,6 +1398,10 @@ export type SystemSettingsDeleteArgs<ExtArgs extends runtime.Types.Extensions.In
    * Omit specific fields from the SystemSettings
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
   /**
    * Filter which SystemSettings to delete.
    */
@@ -1252,4 +1434,8 @@ export type SystemSettingsDefaultArgs<ExtArgs extends runtime.Types.Extensions.I
    * Omit specific fields from the SystemSettings
    */
   omit?: Prisma.SystemSettingsOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.SystemSettingsInclude<ExtArgs> | null
 }

@@ -77,9 +77,10 @@ function validateBreak(
 
 async function findAttendanceWithBreaks(
   attendanceId: string,
+  userId: string,
 ): Promise<AttendanceWithBreaks> {
-  const attendance = await prisma.attendance.findUnique({
-    where: { id: attendanceId },
+  const attendance = await prisma.attendance.findFirst({
+    where: { id: attendanceId, userId },
     include: {
       breaks: true,
     },
@@ -93,8 +94,15 @@ async function findAttendanceWithBreaks(
 }
 
 export const breakRecordService = {
-  async create(attendanceId: string, input: BreakCreateInput) {
-    const attendance = await findAttendanceWithBreaks(attendanceId);
+  async create(
+    attendanceId: string,
+    userId: string,
+    input: BreakCreateInput,
+  ) {
+    const attendance = await findAttendanceWithBreaks(
+      attendanceId,
+      userId,
+    );
     const breakStart = timeToDate(input.breakStart);
     const breakEnd = timeToDate(input.breakEnd);
 
@@ -108,6 +116,7 @@ export const breakRecordService = {
       const breakRecord = await transaction.breakRecord.create({
         data: {
           attendanceId,
+          userId,
           breakStart,
           breakEnd,
           durationMinutes,
@@ -132,20 +141,24 @@ export const breakRecordService = {
     });
   },
 
-  async findMany(attendanceId: string) {
-    await findAttendanceWithBreaks(attendanceId);
+  async findMany(attendanceId: string, userId: string) {
+    await findAttendanceWithBreaks(attendanceId, userId);
 
     return prisma.breakRecord.findMany({
-      where: { attendanceId },
+      where: { attendanceId, userId },
       orderBy: {
         breakStart: "asc",
       },
     });
   },
 
-  async update(id: string, input: BreakUpdateInput) {
-    const current = await prisma.breakRecord.findUnique({
-      where: { id },
+  async update(
+    id: string,
+    userId: string,
+    input: BreakUpdateInput,
+  ) {
+    const current = await prisma.breakRecord.findFirst({
+      where: { id, userId },
       include: {
         attendance: {
           include: {
@@ -206,9 +219,9 @@ export const breakRecordService = {
     });
   },
 
-  async delete(id: string) {
-    const current = await prisma.breakRecord.findUnique({
-      where: { id },
+  async delete(id: string, userId: string) {
+    const current = await prisma.breakRecord.findFirst({
+      where: { id, userId },
       include: {
         attendance: {
           include: {

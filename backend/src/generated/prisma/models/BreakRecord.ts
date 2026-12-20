@@ -40,6 +40,7 @@ export type BreakRecordMinAggregateOutputType = {
   breakStart: Date | null
   breakEnd: Date | null
   durationMinutes: number | null
+  userId: string | null
 }
 
 export type BreakRecordMaxAggregateOutputType = {
@@ -48,6 +49,7 @@ export type BreakRecordMaxAggregateOutputType = {
   breakStart: Date | null
   breakEnd: Date | null
   durationMinutes: number | null
+  userId: string | null
 }
 
 export type BreakRecordCountAggregateOutputType = {
@@ -56,6 +58,7 @@ export type BreakRecordCountAggregateOutputType = {
   breakStart: number
   breakEnd: number
   durationMinutes: number
+  userId: number
   _all: number
 }
 
@@ -74,6 +77,7 @@ export type BreakRecordMinAggregateInputType = {
   breakStart?: true
   breakEnd?: true
   durationMinutes?: true
+  userId?: true
 }
 
 export type BreakRecordMaxAggregateInputType = {
@@ -82,6 +86,7 @@ export type BreakRecordMaxAggregateInputType = {
   breakStart?: true
   breakEnd?: true
   durationMinutes?: true
+  userId?: true
 }
 
 export type BreakRecordCountAggregateInputType = {
@@ -90,6 +95,7 @@ export type BreakRecordCountAggregateInputType = {
   breakStart?: true
   breakEnd?: true
   durationMinutes?: true
+  userId?: true
   _all?: true
 }
 
@@ -185,6 +191,7 @@ export type BreakRecordGroupByOutputType = {
   breakStart: Date
   breakEnd: Date
   durationMinutes: number
+  userId: string
   _count: BreakRecordCountAggregateOutputType | null
   _avg: BreakRecordAvgAggregateOutputType | null
   _sum: BreakRecordSumAggregateOutputType | null
@@ -216,7 +223,9 @@ export type BreakRecordWhereInput = {
   breakStart?: Prisma.DateTimeFilter<"BreakRecord"> | Date | string
   breakEnd?: Prisma.DateTimeFilter<"BreakRecord"> | Date | string
   durationMinutes?: Prisma.IntFilter<"BreakRecord"> | number
+  userId?: Prisma.UuidFilter<"BreakRecord"> | string
   attendance?: Prisma.XOR<Prisma.AttendanceScalarRelationFilter, Prisma.AttendanceWhereInput>
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
 }
 
 export type BreakRecordOrderByWithRelationInput = {
@@ -225,7 +234,9 @@ export type BreakRecordOrderByWithRelationInput = {
   breakStart?: Prisma.SortOrder
   breakEnd?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   attendance?: Prisma.AttendanceOrderByWithRelationInput
+  user?: Prisma.AppUserOrderByWithRelationInput
 }
 
 export type BreakRecordWhereUniqueInput = Prisma.AtLeast<{
@@ -237,7 +248,9 @@ export type BreakRecordWhereUniqueInput = Prisma.AtLeast<{
   breakStart?: Prisma.DateTimeFilter<"BreakRecord"> | Date | string
   breakEnd?: Prisma.DateTimeFilter<"BreakRecord"> | Date | string
   durationMinutes?: Prisma.IntFilter<"BreakRecord"> | number
+  userId?: Prisma.UuidFilter<"BreakRecord"> | string
   attendance?: Prisma.XOR<Prisma.AttendanceScalarRelationFilter, Prisma.AttendanceWhereInput>
+  user?: Prisma.XOR<Prisma.AppUserScalarRelationFilter, Prisma.AppUserWhereInput>
 }, "id">
 
 export type BreakRecordOrderByWithAggregationInput = {
@@ -246,6 +259,7 @@ export type BreakRecordOrderByWithAggregationInput = {
   breakStart?: Prisma.SortOrder
   breakEnd?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
   _count?: Prisma.BreakRecordCountOrderByAggregateInput
   _avg?: Prisma.BreakRecordAvgOrderByAggregateInput
   _max?: Prisma.BreakRecordMaxOrderByAggregateInput
@@ -262,6 +276,7 @@ export type BreakRecordScalarWhereWithAggregatesInput = {
   breakStart?: Prisma.DateTimeWithAggregatesFilter<"BreakRecord"> | Date | string
   breakEnd?: Prisma.DateTimeWithAggregatesFilter<"BreakRecord"> | Date | string
   durationMinutes?: Prisma.IntWithAggregatesFilter<"BreakRecord"> | number
+  userId?: Prisma.UuidWithAggregatesFilter<"BreakRecord"> | string
 }
 
 export type BreakRecordCreateInput = {
@@ -270,6 +285,7 @@ export type BreakRecordCreateInput = {
   breakEnd: Date | string
   durationMinutes: number
   attendance: Prisma.AttendanceCreateNestedOneWithoutBreaksInput
+  user: Prisma.AppUserCreateNestedOneWithoutBreaksInput
 }
 
 export type BreakRecordUncheckedCreateInput = {
@@ -278,6 +294,7 @@ export type BreakRecordUncheckedCreateInput = {
   breakStart: Date | string
   breakEnd: Date | string
   durationMinutes: number
+  userId: string
 }
 
 export type BreakRecordUpdateInput = {
@@ -286,6 +303,7 @@ export type BreakRecordUpdateInput = {
   breakEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
   attendance?: Prisma.AttendanceUpdateOneRequiredWithoutBreaksNestedInput
+  user?: Prisma.AppUserUpdateOneRequiredWithoutBreaksNestedInput
 }
 
 export type BreakRecordUncheckedUpdateInput = {
@@ -294,6 +312,7 @@ export type BreakRecordUncheckedUpdateInput = {
   breakStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type BreakRecordCreateManyInput = {
@@ -302,6 +321,7 @@ export type BreakRecordCreateManyInput = {
   breakStart: Date | string
   breakEnd: Date | string
   durationMinutes: number
+  userId: string
 }
 
 export type BreakRecordUpdateManyMutationInput = {
@@ -317,6 +337,7 @@ export type BreakRecordUncheckedUpdateManyInput = {
   breakStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type BreakRecordListRelationFilter = {
@@ -335,6 +356,7 @@ export type BreakRecordCountOrderByAggregateInput = {
   breakStart?: Prisma.SortOrder
   breakEnd?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type BreakRecordAvgOrderByAggregateInput = {
@@ -347,6 +369,7 @@ export type BreakRecordMaxOrderByAggregateInput = {
   breakStart?: Prisma.SortOrder
   breakEnd?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type BreakRecordMinOrderByAggregateInput = {
@@ -355,10 +378,53 @@ export type BreakRecordMinOrderByAggregateInput = {
   breakStart?: Prisma.SortOrder
   breakEnd?: Prisma.SortOrder
   durationMinutes?: Prisma.SortOrder
+  userId?: Prisma.SortOrder
 }
 
 export type BreakRecordSumOrderByAggregateInput = {
   durationMinutes?: Prisma.SortOrder
+}
+
+export type BreakRecordCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.BreakRecordCreateWithoutUserInput, Prisma.BreakRecordUncheckedCreateWithoutUserInput> | Prisma.BreakRecordCreateWithoutUserInput[] | Prisma.BreakRecordUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.BreakRecordCreateOrConnectWithoutUserInput | Prisma.BreakRecordCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.BreakRecordCreateManyUserInputEnvelope
+  connect?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+}
+
+export type BreakRecordUncheckedCreateNestedManyWithoutUserInput = {
+  create?: Prisma.XOR<Prisma.BreakRecordCreateWithoutUserInput, Prisma.BreakRecordUncheckedCreateWithoutUserInput> | Prisma.BreakRecordCreateWithoutUserInput[] | Prisma.BreakRecordUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.BreakRecordCreateOrConnectWithoutUserInput | Prisma.BreakRecordCreateOrConnectWithoutUserInput[]
+  createMany?: Prisma.BreakRecordCreateManyUserInputEnvelope
+  connect?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+}
+
+export type BreakRecordUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.BreakRecordCreateWithoutUserInput, Prisma.BreakRecordUncheckedCreateWithoutUserInput> | Prisma.BreakRecordCreateWithoutUserInput[] | Prisma.BreakRecordUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.BreakRecordCreateOrConnectWithoutUserInput | Prisma.BreakRecordCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.BreakRecordUpsertWithWhereUniqueWithoutUserInput | Prisma.BreakRecordUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.BreakRecordCreateManyUserInputEnvelope
+  set?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+  disconnect?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+  delete?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+  connect?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+  update?: Prisma.BreakRecordUpdateWithWhereUniqueWithoutUserInput | Prisma.BreakRecordUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.BreakRecordUpdateManyWithWhereWithoutUserInput | Prisma.BreakRecordUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.BreakRecordScalarWhereInput | Prisma.BreakRecordScalarWhereInput[]
+}
+
+export type BreakRecordUncheckedUpdateManyWithoutUserNestedInput = {
+  create?: Prisma.XOR<Prisma.BreakRecordCreateWithoutUserInput, Prisma.BreakRecordUncheckedCreateWithoutUserInput> | Prisma.BreakRecordCreateWithoutUserInput[] | Prisma.BreakRecordUncheckedCreateWithoutUserInput[]
+  connectOrCreate?: Prisma.BreakRecordCreateOrConnectWithoutUserInput | Prisma.BreakRecordCreateOrConnectWithoutUserInput[]
+  upsert?: Prisma.BreakRecordUpsertWithWhereUniqueWithoutUserInput | Prisma.BreakRecordUpsertWithWhereUniqueWithoutUserInput[]
+  createMany?: Prisma.BreakRecordCreateManyUserInputEnvelope
+  set?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+  disconnect?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+  delete?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+  connect?: Prisma.BreakRecordWhereUniqueInput | Prisma.BreakRecordWhereUniqueInput[]
+  update?: Prisma.BreakRecordUpdateWithWhereUniqueWithoutUserInput | Prisma.BreakRecordUpdateWithWhereUniqueWithoutUserInput[]
+  updateMany?: Prisma.BreakRecordUpdateManyWithWhereWithoutUserInput | Prisma.BreakRecordUpdateManyWithWhereWithoutUserInput[]
+  deleteMany?: Prisma.BreakRecordScalarWhereInput | Prisma.BreakRecordScalarWhereInput[]
 }
 
 export type BreakRecordCreateNestedManyWithoutAttendanceInput = {
@@ -403,11 +469,66 @@ export type BreakRecordUncheckedUpdateManyWithoutAttendanceNestedInput = {
   deleteMany?: Prisma.BreakRecordScalarWhereInput | Prisma.BreakRecordScalarWhereInput[]
 }
 
+export type BreakRecordCreateWithoutUserInput = {
+  id?: string
+  breakStart: Date | string
+  breakEnd: Date | string
+  durationMinutes: number
+  attendance: Prisma.AttendanceCreateNestedOneWithoutBreaksInput
+}
+
+export type BreakRecordUncheckedCreateWithoutUserInput = {
+  id?: string
+  attendanceId: string
+  breakStart: Date | string
+  breakEnd: Date | string
+  durationMinutes: number
+}
+
+export type BreakRecordCreateOrConnectWithoutUserInput = {
+  where: Prisma.BreakRecordWhereUniqueInput
+  create: Prisma.XOR<Prisma.BreakRecordCreateWithoutUserInput, Prisma.BreakRecordUncheckedCreateWithoutUserInput>
+}
+
+export type BreakRecordCreateManyUserInputEnvelope = {
+  data: Prisma.BreakRecordCreateManyUserInput | Prisma.BreakRecordCreateManyUserInput[]
+  skipDuplicates?: boolean
+}
+
+export type BreakRecordUpsertWithWhereUniqueWithoutUserInput = {
+  where: Prisma.BreakRecordWhereUniqueInput
+  update: Prisma.XOR<Prisma.BreakRecordUpdateWithoutUserInput, Prisma.BreakRecordUncheckedUpdateWithoutUserInput>
+  create: Prisma.XOR<Prisma.BreakRecordCreateWithoutUserInput, Prisma.BreakRecordUncheckedCreateWithoutUserInput>
+}
+
+export type BreakRecordUpdateWithWhereUniqueWithoutUserInput = {
+  where: Prisma.BreakRecordWhereUniqueInput
+  data: Prisma.XOR<Prisma.BreakRecordUpdateWithoutUserInput, Prisma.BreakRecordUncheckedUpdateWithoutUserInput>
+}
+
+export type BreakRecordUpdateManyWithWhereWithoutUserInput = {
+  where: Prisma.BreakRecordScalarWhereInput
+  data: Prisma.XOR<Prisma.BreakRecordUpdateManyMutationInput, Prisma.BreakRecordUncheckedUpdateManyWithoutUserInput>
+}
+
+export type BreakRecordScalarWhereInput = {
+  AND?: Prisma.BreakRecordScalarWhereInput | Prisma.BreakRecordScalarWhereInput[]
+  OR?: Prisma.BreakRecordScalarWhereInput[]
+  NOT?: Prisma.BreakRecordScalarWhereInput | Prisma.BreakRecordScalarWhereInput[]
+  id?: Prisma.UuidFilter<"BreakRecord"> | string
+  attendanceId?: Prisma.UuidFilter<"BreakRecord"> | string
+  breakStart?: Prisma.DateTimeFilter<"BreakRecord"> | Date | string
+  breakEnd?: Prisma.DateTimeFilter<"BreakRecord"> | Date | string
+  durationMinutes?: Prisma.IntFilter<"BreakRecord"> | number
+  userId?: Prisma.UuidFilter<"BreakRecord"> | string
+}
+
 export type BreakRecordCreateWithoutAttendanceInput = {
   id?: string
   breakStart: Date | string
   breakEnd: Date | string
   durationMinutes: number
+  user: Prisma.AppUserCreateNestedOneWithoutBreaksInput
 }
 
 export type BreakRecordUncheckedCreateWithoutAttendanceInput = {
@@ -415,6 +536,7 @@ export type BreakRecordUncheckedCreateWithoutAttendanceInput = {
   breakStart: Date | string
   breakEnd: Date | string
   durationMinutes: number
+  userId: string
 }
 
 export type BreakRecordCreateOrConnectWithoutAttendanceInput = {
@@ -443,15 +565,36 @@ export type BreakRecordUpdateManyWithWhereWithoutAttendanceInput = {
   data: Prisma.XOR<Prisma.BreakRecordUpdateManyMutationInput, Prisma.BreakRecordUncheckedUpdateManyWithoutAttendanceInput>
 }
 
-export type BreakRecordScalarWhereInput = {
-  AND?: Prisma.BreakRecordScalarWhereInput | Prisma.BreakRecordScalarWhereInput[]
-  OR?: Prisma.BreakRecordScalarWhereInput[]
-  NOT?: Prisma.BreakRecordScalarWhereInput | Prisma.BreakRecordScalarWhereInput[]
-  id?: Prisma.UuidFilter<"BreakRecord"> | string
-  attendanceId?: Prisma.UuidFilter<"BreakRecord"> | string
-  breakStart?: Prisma.DateTimeFilter<"BreakRecord"> | Date | string
-  breakEnd?: Prisma.DateTimeFilter<"BreakRecord"> | Date | string
-  durationMinutes?: Prisma.IntFilter<"BreakRecord"> | number
+export type BreakRecordCreateManyUserInput = {
+  id?: string
+  attendanceId: string
+  breakStart: Date | string
+  breakEnd: Date | string
+  durationMinutes: number
+}
+
+export type BreakRecordUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  breakStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  breakEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  attendance?: Prisma.AttendanceUpdateOneRequiredWithoutBreaksNestedInput
+}
+
+export type BreakRecordUncheckedUpdateWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  attendanceId?: Prisma.StringFieldUpdateOperationsInput | string
+  breakStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  breakEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+}
+
+export type BreakRecordUncheckedUpdateManyWithoutUserInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  attendanceId?: Prisma.StringFieldUpdateOperationsInput | string
+  breakStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  breakEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
 }
 
 export type BreakRecordCreateManyAttendanceInput = {
@@ -459,6 +602,7 @@ export type BreakRecordCreateManyAttendanceInput = {
   breakStart: Date | string
   breakEnd: Date | string
   durationMinutes: number
+  userId: string
 }
 
 export type BreakRecordUpdateWithoutAttendanceInput = {
@@ -466,6 +610,7 @@ export type BreakRecordUpdateWithoutAttendanceInput = {
   breakStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  user?: Prisma.AppUserUpdateOneRequiredWithoutBreaksNestedInput
 }
 
 export type BreakRecordUncheckedUpdateWithoutAttendanceInput = {
@@ -473,6 +618,7 @@ export type BreakRecordUncheckedUpdateWithoutAttendanceInput = {
   breakStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 export type BreakRecordUncheckedUpdateManyWithoutAttendanceInput = {
@@ -480,6 +626,7 @@ export type BreakRecordUncheckedUpdateManyWithoutAttendanceInput = {
   breakStart?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   breakEnd?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   durationMinutes?: Prisma.IntFieldUpdateOperationsInput | number
+  userId?: Prisma.StringFieldUpdateOperationsInput | string
 }
 
 
@@ -490,7 +637,9 @@ export type BreakRecordSelect<ExtArgs extends runtime.Types.Extensions.InternalA
   breakStart?: boolean
   breakEnd?: boolean
   durationMinutes?: boolean
+  userId?: boolean
   attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["breakRecord"]>
 
 export type BreakRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -499,7 +648,9 @@ export type BreakRecordSelectCreateManyAndReturn<ExtArgs extends runtime.Types.E
   breakStart?: boolean
   breakEnd?: boolean
   durationMinutes?: boolean
+  userId?: boolean
   attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["breakRecord"]>
 
 export type BreakRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -508,7 +659,9 @@ export type BreakRecordSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.E
   breakStart?: boolean
   breakEnd?: boolean
   durationMinutes?: boolean
+  userId?: boolean
   attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["breakRecord"]>
 
 export type BreakRecordSelectScalar = {
@@ -517,23 +670,28 @@ export type BreakRecordSelectScalar = {
   breakStart?: boolean
   breakEnd?: boolean
   durationMinutes?: boolean
+  userId?: boolean
 }
 
-export type BreakRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "attendanceId" | "breakStart" | "breakEnd" | "durationMinutes", ExtArgs["result"]["breakRecord"]>
+export type BreakRecordOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "attendanceId" | "breakStart" | "breakEnd" | "durationMinutes" | "userId", ExtArgs["result"]["breakRecord"]>
 export type BreakRecordInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }
 export type BreakRecordIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }
 export type BreakRecordIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   attendance?: boolean | Prisma.AttendanceDefaultArgs<ExtArgs>
+  user?: boolean | Prisma.AppUserDefaultArgs<ExtArgs>
 }
 
 export type $BreakRecordPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "BreakRecord"
   objects: {
     attendance: Prisma.$AttendancePayload<ExtArgs>
+    user: Prisma.$AppUserPayload<ExtArgs>
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -541,6 +699,7 @@ export type $BreakRecordPayload<ExtArgs extends runtime.Types.Extensions.Interna
     breakStart: Date
     breakEnd: Date
     durationMinutes: number
+    userId: string
   }, ExtArgs["result"]["breakRecord"]>
   composites: {}
 }
@@ -936,6 +1095,7 @@ readonly fields: BreakRecordFieldRefs;
 export interface Prisma__BreakRecordClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
   attendance<T extends Prisma.AttendanceDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AttendanceDefaultArgs<ExtArgs>>): Prisma.Prisma__AttendanceClient<runtime.Types.Result.GetResult<Prisma.$AttendancePayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  user<T extends Prisma.AppUserDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.AppUserDefaultArgs<ExtArgs>>): Prisma.Prisma__AppUserClient<runtime.Types.Result.GetResult<Prisma.$AppUserPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -970,6 +1130,7 @@ export interface BreakRecordFieldRefs {
   readonly breakStart: Prisma.FieldRef<"BreakRecord", 'DateTime'>
   readonly breakEnd: Prisma.FieldRef<"BreakRecord", 'DateTime'>
   readonly durationMinutes: Prisma.FieldRef<"BreakRecord", 'Int'>
+  readonly userId: Prisma.FieldRef<"BreakRecord", 'String'>
 }
     
 
