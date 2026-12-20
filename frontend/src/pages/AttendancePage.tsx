@@ -4,6 +4,7 @@ import { useEffect, useState } from 'react'
 import { useForm, useWatch } from 'react-hook-form'
 import { toast } from 'sonner'
 import { z } from 'zod'
+import { OcrImportSection } from '../components/OcrImportSection'
 import {
   attendanceService,
   type AttendanceInput,
@@ -458,6 +459,11 @@ export function AttendancePage() {
           times for the same day.
         </p>
       </section>
+
+      <OcrImportSection
+        studentId={studentId}
+        onImported={() => setShowAll(true)}
+      />
 
       <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
         <h2 className="text-lg font-semibold text-slate-950">

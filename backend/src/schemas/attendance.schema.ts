@@ -126,6 +126,12 @@ export const attendanceQuickActionSchema = z
   })
   .strict();
 
+export const attendanceImportSchema = z
+  .object({
+    rows: z.array(attendanceCreateSchema).min(1).max(100),
+  })
+  .strict();
+
 export const attendanceQuerySchema = z
   .object({
     studentId: z.uuid(),
@@ -148,4 +154,7 @@ export type AttendanceUpdateInput = z.infer<typeof attendanceUpdateSchema>;
 export type AttendanceQueryInput = z.infer<typeof attendanceQuerySchema>;
 export type AttendanceQuickActionInput = z.infer<
   typeof attendanceQuickActionSchema
+>;
+export type AttendanceImportInput = z.infer<
+  typeof attendanceImportSchema
 >;

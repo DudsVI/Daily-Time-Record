@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type {
   AttendanceCreateInput,
+  AttendanceImportInput,
   AttendanceQuickActionInput,
   AttendanceQueryInput,
   AttendanceUpdateInput,
@@ -10,6 +11,23 @@ import { getAuthUserId } from "../utils/auth.js";
 import { getStringParam } from "../utils/request.js";
 
 export const attendanceController = {
+  async importOcr(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const userId = getAuthUserId(request);
+      const attendance = await attendanceService.importOcr(
+        request.body as AttendanceImportInput,
+        userId,
+      );
+      response.status(201).json(attendance);
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async quickAction(
     request: Request,
     response: Response,

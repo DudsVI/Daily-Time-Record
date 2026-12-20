@@ -1,6 +1,7 @@
 import { prisma } from "../lib/prisma.js";
 import type {
   AttendanceCreateInput,
+  AttendanceImportInput,
   AttendanceQuickActionInput,
   AttendanceQueryInput,
   AttendanceUpdateInput,
@@ -163,6 +164,102 @@ export const attendanceService = {
     }
 
     return attendance;
+  },
+
+  async importOcr(
+    input: AttendanceImportInput,
+    userId: string,
+  ) {
+    const student = await prisma.student.findUnique({
+      where: { userId },
+    });
+
+    if (!student) {
+      throw new AppError(404, "Student profile not found");
+    }
+
+    const workDates = input.rows.map((row) =>
+      dateOnlyToDate(row.workDate),
+    );
+    const existing = await prisma.attendance.findMany({
+      where: {
+        userId,
+        workDate: {
+          in: workDates,
+        },
+      },
+      select: {
+        workDate: true,
+      },
+    });
+
+    if (existing.length) {
+      throw new AppError(
+        409,
+        "One or more attendance dates already exist",
+      );
+    }
+
+    return prisma.$transaction(async (transaction) => {
+      const created = [];
+
+      for (const row of input.rows) {
+        const timeIn = row.timeIn ? timeToDate(row.timeIn) : null;
+        const timeOut = row.timeOut ? timeToDate(row.timeOut) : null;
+        const breakMinutes =
+          row.breaks?.reduce(
+            (total, breakRecord) =>
+              total +
+              parseTimeToMinutes(breakRecord.breakEnd) -
+              parseTimeToMinutes(breakRecord.breakStart),
+            0,
+          ) ?? 0;
+        const renderedMinutes = calculateRenderedMinutes(
+          row.status,
+          timeIn,
+          timeOut,
+          breakMinutes,
+        );
+        const attendance = await transaction.attendance.create({
+          data: {
+            studentId: student.id,
+            userId,
+            workDate: dateOnlyToDate(row.workDate),
+            timeIn,
+            timeOut,
+            status: row.status,
+            remarks: row.remarks,
+            source: "OCR_IMPORT",
+            renderedMinutes,
+          },
+        });
+
+        if (row.breaks?.length) {
+          await transaction.breakRecord.createMany({
+            data: row.breaks.map((breakRecord) => ({
+              attendanceId: attendance.id,
+              userId,
+              breakStart: timeToDate(breakRecord.breakStart),
+              breakEnd: timeToDate(breakRecord.breakEnd),
+              durationMinutes:
+                parseTimeToMinutes(breakRecord.breakEnd) -
+                parseTimeToMinutes(breakRecord.breakStart),
+            })),
+          });
+        }
+
+        created.push(
+          await transaction.attendance.findUniqueOrThrow({
+            where: { id: attendance.id },
+            include: {
+              breaks: true,
+            },
+          }),
+        );
+      }
+
+      return created;
+    });
   },
 
   async quickAction(

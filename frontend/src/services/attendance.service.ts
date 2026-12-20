@@ -5,6 +5,7 @@ import type {
   AttendanceStatus,
   BreakRecord,
 } from '../types/attendance'
+import type { OcrRow } from './ocr-parser'
 
 export type AttendanceInput = {
   workDate: string
@@ -64,6 +65,33 @@ export const attendanceService = {
     const response = await api.post<Attendance>('/attendance', {
       studentId,
       ...input,
+    })
+    return response.data
+  },
+
+  async importOcr(
+    studentId: string,
+    rows: OcrRow[],
+  ): Promise<Attendance[]> {
+    const response = await api.post<Attendance[]>('/attendance/import', {
+      rows: rows.map((row) => ({
+        studentId,
+        workDate: row.workDate,
+        timeIn: row.timeIn,
+        timeOut: row.timeOut,
+        status: 'PRESENT',
+        source: 'OCR_IMPORT',
+        remarks: row.remarks || undefined,
+        breaks:
+          row.breakStart && row.breakEnd
+            ? [
+                {
+                  breakStart: row.breakStart,
+                  breakEnd: row.breakEnd,
+                },
+              ]
+            : undefined,
+      })),
     })
     return response.data
   },

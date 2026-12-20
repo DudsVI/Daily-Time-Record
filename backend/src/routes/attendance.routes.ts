@@ -8,6 +8,7 @@ import {
 import {
   attendanceCreateSchema,
   attendanceIdSchema,
+  attendanceImportSchema,
   attendanceQuickActionSchema,
   attendanceQuerySchema,
   attendanceUpdateSchema,
@@ -15,6 +16,11 @@ import {
 
 export const attendanceRouter = Router();
 
+attendanceRouter.post(
+  "/import",
+  validateBody(attendanceImportSchema),
+  attendanceController.importOcr,
+);
 attendanceRouter.post(
   "/quick-action",
   validateBody(attendanceQuickActionSchema),
