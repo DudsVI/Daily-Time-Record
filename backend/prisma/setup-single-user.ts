@@ -62,30 +62,21 @@ async function setupSingleUser(): Promise<void> {
       },
     });
 
-    await transaction.student.updateMany({
-      where: { userId: null },
-      data: { userId: env.AUTH_USER_ID },
-    });
-    await transaction.company.updateMany({
-      where: { userId: null },
-      data: { userId: env.AUTH_USER_ID },
-    });
-    await transaction.attendance.updateMany({
-      where: { userId: null },
-      data: { userId: env.AUTH_USER_ID },
-    });
-    await transaction.breakRecord.updateMany({
-      where: { userId: null },
-      data: { userId: env.AUTH_USER_ID },
-    });
-    await transaction.dtrReport.updateMany({
-      where: { userId: null },
-      data: { userId: env.AUTH_USER_ID },
-    });
-    await transaction.systemSettings.updateMany({
-      where: { userId: null },
-      data: { userId: env.AUTH_USER_ID },
-    });
+    for (const tableName of [
+      "students",
+      "companies",
+      "attendance",
+      "break_records",
+      "dtr_reports",
+      "system_settings",
+    ]) {
+      await transaction.$executeRawUnsafe(
+        `UPDATE "public"."${tableName}"
+         SET "user_id" = $1
+         WHERE "user_id" IS NULL`,
+        env.AUTH_USER_ID,
+      );
+    }
 
     await transaction.appConfig.update({
       where: { id: APP_CONFIG_ID },
