@@ -24,7 +24,7 @@ const companySchema = z.object({
   supervisorName: z
     .string()
     .trim()
-    .min(1, 'Supervisor name is required')
+    .min(1, 'Head name is required')
     .max(200),
 })
 
@@ -139,7 +139,7 @@ export function CompanyPage() {
           Company Information
         </p>
         <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
-          OJT Company and Supervisor
+          OJT Company and Head
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-600">
           Enter the company details that will appear in your DTR reports.
@@ -193,7 +193,7 @@ export function CompanyPage() {
             htmlFor="supervisorName"
             className="text-sm font-medium text-slate-700"
           >
-            Immediate supervisor
+            Head
           </label>
           <input
             id="supervisorName"

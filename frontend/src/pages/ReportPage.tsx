@@ -44,7 +44,7 @@ function downloadPdf(snapshot: ReportSnapshot) {
   doc.text(`School: ${snapshot.student.schoolName}`, 14, 56)
   doc.text(`Company: ${snapshot.company.companyName}`, 14, 62)
   doc.text(`Department: ${snapshot.company.department}`, 14, 68)
-  doc.text(`Supervisor: ${snapshot.company.supervisorName}`, 14, 74)
+  doc.text(`Head: ${snapshot.company.supervisorName}`, 14, 74)
 
   autoTable(doc, {
     startY: 82,
@@ -85,7 +85,7 @@ function downloadPdf(snapshot: ReportSnapshot) {
   doc.line(14, finalY + 58, 88, finalY + 58)
   doc.line(122, finalY + 58, 196, finalY + 58)
   doc.text('Student Signature', 14, finalY + 64)
-  doc.text('Immediate Supervisor Signature', 122, finalY + 64)
+  doc.text('Head Signature', 122, finalY + 64)
 
   doc.save(
     `DTR-${snapshot.year}-${String(snapshot.month).padStart(2, '0')}.pdf`,
@@ -241,7 +241,7 @@ export function ReportPage() {
                 </dd>
               </div>
               <div>
-                <dt className="text-slate-500">Supervisor</dt>
+                <dt className="text-slate-500">Head</dt>
                 <dd className="font-medium">
                   {report.reportSnapshot.company.supervisorName}
                 </dd>
@@ -299,7 +299,7 @@ export function ReportPage() {
                 Student Signature
               </div>
               <div className="border-t border-slate-400 pt-2">
-                Immediate Supervisor Signature
+                Head Signature
               </div>
             </div>
           </article>

@@ -13,7 +13,7 @@ const quickActions = [
   },
   {
     title: 'Company Information',
-    description: 'Add your OJT company and supervisor.',
+    description: 'Add your OJT company and head.',
     icon: Building2,
   },
   {
