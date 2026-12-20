@@ -1,0 +1,432 @@
+import { zodResolver } from '@hookform/resolvers/zod'
+import axios from 'axios'
+import { useEffect, useState } from 'react'
+import { useForm } from 'react-hook-form'
+import { toast } from 'sonner'
+import { z } from 'zod'
+import {
+  attendanceService,
+  type AttendanceInput,
+  type BreakInput,
+} from '../services/attendance.service'
+import { useAppStore } from '../store/useAppStore'
+import type { Attendance } from '../types/attendance'
+
+const timeSchema = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm format')
+
+const attendanceSchema = z
+  .object({
+    workDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    timeIn: timeSchema.optional(),
+    timeOut: timeSchema.optional(),
+    status: z.enum([
+      'PRESENT',
+      'ABSENT',
+      'INCOMPLETE',
+      'HOLIDAY',
+      'REST_DAY',
+    ]),
+    remarks: z.string().trim().max(500).optional(),
+  })
+  .superRefine((value, context) => {
+    if (
+      value.status === 'PRESENT' &&
+      (!value.timeIn || !value.timeOut)
+    ) {
+      context.addIssue({
+        code: 'custom',
+        message: 'PRESENT records require time-in and time-out',
+      })
+    }
+  })
+
+const breakSchema = z
+  .object({
+    breakStart: timeSchema,
+    breakEnd: timeSchema,
+  })
+  .refine(
+    (value) =>
+      value.breakEnd > value.breakStart,
+    {
+      message: 'Break end must be later than break start',
+    },
+  )
+
+type AttendanceFormValues = z.infer<typeof attendanceSchema>
+type BreakFormValues = z.infer<typeof breakSchema>
+
+const today = new Date().toISOString().slice(0, 10)
+
+function getErrorMessage(error: unknown): string {
+  if (axios.isAxiosError<{ error?: string }>(error)) {
+    return error.response?.data?.error ?? 'Unable to process attendance'
+  }
+
+  return 'Unable to process attendance'
+}
+
+function currentMonthRange(): { from: string; to: string } {
+  const now = new Date()
+  const year = now.getFullYear()
+  const month = now.getMonth()
+  const from = `${year}-${String(month + 1).padStart(2, '0')}-01`
+  const lastDay = new Date(year, month + 1, 0).getDate()
+  const to = `${year}-${String(month + 1).padStart(2, '0')}-${String(
+    lastDay,
+  ).padStart(2, '0')}`
+
+  return { from, to }
+}
+
+function formatTime(value: string | null): string {
+  if (!value) {
+    return '-'
+  }
+
+  return value.slice(11, 16)
+}
+
+export function AttendancePage() {
+  const studentId = useAppStore((state) => state.studentId)
+  const [records, setRecords] = useState<Attendance[]>([])
+  const [loadedStudentId, setLoadedStudentId] = useState<string | null>(
+    null,
+  )
+  const [addingBreakId, setAddingBreakId] = useState<string | null>(null)
+  const attendanceForm = useForm<AttendanceFormValues>({
+    resolver: zodResolver(attendanceSchema),
+    defaultValues: {
+      workDate: today,
+      status: 'PRESENT',
+    },
+  })
+  const breakForm = useForm<BreakFormValues>({
+    resolver: zodResolver(breakSchema),
+  })
+
+  useEffect(() => {
+    if (!studentId) {
+      return
+    }
+
+    let active = true
+    const range = currentMonthRange()
+
+    attendanceService
+      .findMany(studentId, range.from, range.to)
+      .then((data) => {
+        if (active) {
+          setRecords(data)
+        }
+      })
+      .catch((error: unknown) => {
+        if (active) {
+          toast.error(getErrorMessage(error))
+        }
+      })
+      .finally(() => {
+        if (active) {
+          setLoadedStudentId(studentId)
+        }
+      })
+
+    return () => {
+      active = false
+    }
+  }, [studentId])
+
+  const loading = studentId !== null && loadedStudentId !== studentId
+
+  async function onCreate(values: AttendanceFormValues) {
+    if (!studentId) {
+      return
+    }
+
+    try {
+      const input: AttendanceInput = {
+        workDate: values.workDate,
+        status: values.status,
+        remarks: values.remarks || undefined,
+        timeIn: values.timeIn || undefined,
+        timeOut: values.timeOut || undefined,
+      }
+      const created = await attendanceService.create(studentId, input)
+      setRecords((current) =>
+        [...current, created].sort((a, b) =>
+          a.workDate.localeCompare(b.workDate),
+        ),
+      )
+      attendanceForm.reset({
+        workDate: values.workDate,
+        status: 'PRESENT',
+      })
+      toast.success('Attendance record saved')
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    }
+  }
+
+  async function onDelete(id: string) {
+    try {
+      await attendanceService.delete(id)
+      setRecords((current) =>
+        current.filter((record) => record.id !== id),
+      )
+      toast.success('Attendance record deleted')
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    }
+  }
+
+  async function onAddBreak(
+    attendanceId: string,
+    values: BreakFormValues,
+  ) {
+    try {
+      const input: BreakInput = values
+      await attendanceService.createBreak(attendanceId, input)
+      const refreshed = await attendanceService.getById(attendanceId)
+      setRecords((current) =>
+        current.map((record) =>
+          record.id === attendanceId ? refreshed : record,
+        ),
+      )
+      setAddingBreakId(null)
+      breakForm.reset()
+      toast.success('Break record saved')
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    }
+  }
+
+  async function onDeleteBreak(attendanceId: string, breakId: string) {
+    try {
+      await attendanceService.deleteBreak(breakId)
+      const refreshed = await attendanceService.getById(attendanceId)
+      setRecords((current) =>
+        current.map((record) =>
+          record.id === attendanceId ? refreshed : record,
+        ),
+      )
+      toast.success('Break record deleted')
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    }
+  }
+
+  if (!studentId) {
+    return (
+      <div className="rounded-xl border border-amber-200 bg-amber-50 p-6 text-sm text-amber-900">
+        Save the Student Profile first before recording attendance.
+      </div>
+    )
+  }
+
+  if (loading) {
+    return (
+      <div className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+        Loading attendance...
+      </div>
+    )
+  }
+
+  return (
+    <div className="mx-auto max-w-6xl">
+      <div>
+        <p className="text-sm font-semibold text-blue-600">
+          Daily Attendance
+        </p>
+        <h1 className="mt-2 text-3xl font-bold tracking-tight text-slate-950">
+          Attendance and Break Records
+        </h1>
+      </div>
+
+      <form
+        className="mt-8 grid gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm md:grid-cols-2"
+        onSubmit={attendanceForm.handleSubmit(onCreate)}
+      >
+        <div>
+          <label htmlFor="workDate" className="text-sm font-medium">
+            Work date
+          </label>
+          <input
+            id="workDate"
+            type="date"
+            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+            {...attendanceForm.register('workDate')}
+          />
+        </div>
+        <div>
+          <label htmlFor="status" className="text-sm font-medium">
+            Status
+          </label>
+          <select
+            id="status"
+            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+            {...attendanceForm.register('status')}
+          >
+            <option value="PRESENT">Present</option>
+            <option value="ABSENT">Absent</option>
+            <option value="INCOMPLETE">Incomplete</option>
+            <option value="HOLIDAY">Holiday</option>
+            <option value="REST_DAY">Rest day</option>
+          </select>
+        </div>
+        <div>
+          <label htmlFor="timeIn" className="text-sm font-medium">
+            Time-in
+          </label>
+          <input
+            id="timeIn"
+            type="time"
+            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+            {...attendanceForm.register('timeIn')}
+          />
+        </div>
+        <div>
+          <label htmlFor="timeOut" className="text-sm font-medium">
+            Time-out
+          </label>
+          <input
+            id="timeOut"
+            type="time"
+            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+            {...attendanceForm.register('timeOut')}
+          />
+        </div>
+        <div className="md:col-span-2">
+          <label htmlFor="remarks" className="text-sm font-medium">
+            Remarks
+          </label>
+          <input
+            id="remarks"
+            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+            {...attendanceForm.register('remarks')}
+          />
+        </div>
+        <div className="md:col-span-2">
+          {attendanceForm.formState.errors.root && (
+            <p className="mb-3 text-sm text-red-600">
+              {attendanceForm.formState.errors.root.message}
+            </p>
+          )}
+          <button
+            type="submit"
+            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
+          >
+            Save attendance
+          </button>
+        </div>
+      </form>
+
+      <section className="mt-8">
+        <h2 className="text-lg font-semibold text-slate-950">
+          Current month records
+        </h2>
+        <div className="mt-4 space-y-4">
+          {records.length === 0 && (
+            <p className="rounded-xl border border-slate-200 bg-white p-6 text-sm text-slate-600">
+              No attendance records for this month.
+            </p>
+          )}
+          {records.map((record) => (
+            <article
+              key={record.id}
+              className="rounded-xl border border-slate-200 bg-white p-5 shadow-sm"
+            >
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <p className="font-semibold text-slate-950">
+                    {record.workDate.slice(0, 10)}
+                  </p>
+                  <p className="mt-1 text-sm text-slate-600">
+                    {record.status} · {formatTime(record.timeIn)}–
+                    {formatTime(record.timeOut)} ·{' '}
+                    {record.renderedMinutes} minutes
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  className="text-sm font-medium text-red-600"
+                  onClick={() => void onDelete(record.id)}
+                >
+                  Delete
+                </button>
+              </div>
+
+              <div className="mt-4 border-t border-slate-100 pt-4">
+                <div className="flex items-center justify-between">
+                  <p className="text-sm font-semibold text-slate-700">
+                    Break records
+                  </p>
+                  <button
+                    type="button"
+                    className="text-sm font-medium text-blue-600"
+                    onClick={() =>
+                      setAddingBreakId(
+                        addingBreakId === record.id ? null : record.id,
+                      )
+                    }
+                  >
+                    Add break
+                  </button>
+                </div>
+                {record.breaks.map((breakRecord) => (
+                  <div
+                    key={breakRecord.id}
+                    className="mt-3 flex items-center justify-between text-sm text-slate-600"
+                  >
+                    <span>
+                      {formatTime(breakRecord.breakStart)}–
+                      {formatTime(breakRecord.breakEnd)} ·{' '}
+                      {breakRecord.durationMinutes} minutes
+                    </span>
+                    <button
+                      type="button"
+                      className="text-red-600"
+                      onClick={() =>
+                        void onDeleteBreak(record.id, breakRecord.id)
+                      }
+                    >
+                      Delete
+                    </button>
+                  </div>
+                ))}
+                {addingBreakId === record.id && (
+                  <form
+                    className="mt-4 grid gap-3 sm:grid-cols-3"
+                    onSubmit={breakForm.handleSubmit((values) =>
+                      onAddBreak(record.id, values),
+                    )}
+                  >
+                    <input
+                      type="time"
+                      aria-label="Break start"
+                      className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      {...breakForm.register('breakStart')}
+                    />
+                    <input
+                      type="time"
+                      aria-label="Break end"
+                      className="rounded-lg border border-slate-300 px-3 py-2 text-sm"
+                      {...breakForm.register('breakEnd')}
+                    />
+                    <button
+                      type="submit"
+                      className="rounded-lg bg-slate-900 px-4 py-2 text-sm font-semibold text-white"
+                    >
+                      Save break
+                    </button>
+                  </form>
+                )}
+              </div>
+            </article>
+          ))}
+        </div>
+      </section>
+    </div>
+  )
+}
