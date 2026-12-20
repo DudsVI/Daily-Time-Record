@@ -203,6 +203,7 @@ export function AttendancePage() {
   )
   const [addingBreakId, setAddingBreakId] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
+  const [recordsVersion, setRecordsVersion] = useState(0)
   const attendanceForm = useForm<AttendanceFormValues>({
     resolver: zodResolver(attendanceSchema),
     defaultValues: {
@@ -260,7 +261,7 @@ export function AttendancePage() {
     return () => {
       active = false
     }
-  }, [showAll, studentId])
+  }, [showAll, studentId, recordsVersion])
 
   const loading = studentId !== null && loadedStudentId !== studentId
 
@@ -295,6 +296,7 @@ export function AttendancePage() {
           a.workDate.localeCompare(b.workDate),
         )
       })
+      setRecordsVersion((version) => version + 1)
 
       const labels: Record<QuickAction, { done: string; already: string }> = {
         TIME_IN: {
@@ -356,6 +358,7 @@ export function AttendancePage() {
           (a, b) => a.workDate.localeCompare(b.workDate),
         ),
       )
+      setRecordsVersion((version) => version + 1)
       setShowAll(true)
       manualForm.reset({ workDate: values.workDate })
       toast.success('Previous attendance saved')
@@ -383,6 +386,7 @@ export function AttendancePage() {
           a.workDate.localeCompare(b.workDate),
         ),
       )
+      setRecordsVersion((version) => version + 1)
       attendanceForm.reset({
         workDate: values.workDate,
         status: 'PRESENT',
@@ -399,6 +403,7 @@ export function AttendancePage() {
       setRecords((current) =>
         current.filter((record) => record.id !== id),
       )
+      setRecordsVersion((version) => version + 1)
       toast.success('Attendance record deleted')
     } catch (error) {
       toast.error(getErrorMessage(error))
@@ -566,7 +571,11 @@ export function AttendancePage() {
 
       <OcrImportSection
         studentId={studentId}
-        onImported={() => setShowAll(true)}
+        recordsVersion={recordsVersion}
+        onImported={() => {
+          setShowAll(true)
+          setRecordsVersion((version) => version + 1)
+        }}
       />
 
       <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
