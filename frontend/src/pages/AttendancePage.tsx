@@ -18,11 +18,16 @@ const timeSchema = z
   .string()
   .regex(/^([01]\d|2[0-3]):[0-5]\d$/, 'Use HH:mm format')
 
+const optionalTimeSchema = z
+  .union([timeSchema, z.literal('')])
+  .transform((value) => (value === '' ? undefined : value))
+  .optional()
+
 const attendanceSchema = z
   .object({
-    workDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
-    timeIn: timeSchema.optional(),
-    timeOut: timeSchema.optional(),
+    workDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Select a valid date'),
+    timeIn: optionalTimeSchema,
+    timeOut: optionalTimeSchema,
     status: z.enum([
       'PRESENT',
       'ABSENT',
@@ -39,7 +44,16 @@ const attendanceSchema = z
     ) {
       context.addIssue({
         code: 'custom',
+        path: ['timeOut'],
         message: 'PRESENT records require time-in and time-out',
+      })
+    }
+
+    if (value.timeIn && value.timeOut && value.timeOut <= value.timeIn) {
+      context.addIssue({
+        code: 'custom',
+        path: ['timeOut'],
+        message: 'Time-out must be later than time-in',
       })
     }
   })
@@ -59,17 +73,18 @@ const breakSchema = z
 
 const manualAttendanceSchema = z
   .object({
-    workDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+    workDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, 'Select a valid date'),
     timeIn: timeSchema,
     timeOut: timeSchema,
-    breakStart: timeSchema.optional(),
-    breakEnd: timeSchema.optional(),
+    breakStart: optionalTimeSchema,
+    breakEnd: optionalTimeSchema,
     remarks: z.string().trim().max(500).optional(),
   })
   .superRefine((value, context) => {
     if (value.timeOut <= value.timeIn) {
       context.addIssue({
         code: 'custom',
+        path: ['timeOut'],
         message: 'Time-out must be later than time-in',
       })
     }
@@ -80,6 +95,7 @@ const manualAttendanceSchema = z
     ) {
       context.addIssue({
         code: 'custom',
+        path: ['breakEnd'],
         message: 'Enter both break start and break end',
       })
     }
@@ -88,6 +104,7 @@ const manualAttendanceSchema = z
       if (value.breakEnd <= value.breakStart) {
         context.addIssue({
           code: 'custom',
+          path: ['breakEnd'],
           message: 'Break end must be later than break start',
         })
       }
@@ -98,6 +115,7 @@ const manualAttendanceSchema = z
       ) {
         context.addIssue({
           code: 'custom',
+          path: ['breakEnd'],
           message: 'Break must fit within attendance time',
         })
       }
@@ -106,9 +124,10 @@ const manualAttendanceSchema = z
 
 type AttendanceFormValues = z.infer<typeof attendanceSchema>
 type BreakFormValues = z.infer<typeof breakSchema>
-type ManualAttendanceFormValues = z.infer<
+type ManualAttendanceFormValues = z.input<
   typeof manualAttendanceSchema
 >
+type AttendanceFormInput = z.input<typeof attendanceSchema>
 
 function getLocalDateString(date = new Date()): string {
   const year = date.getFullYear()
@@ -202,9 +221,10 @@ export function AttendancePage() {
     null,
   )
   const [addingBreakId, setAddingBreakId] = useState<string | null>(null)
+  const [editingId, setEditingId] = useState<string | null>(null)
   const [showAll, setShowAll] = useState(false)
   const [recordsVersion, setRecordsVersion] = useState(0)
-  const attendanceForm = useForm<AttendanceFormValues>({
+  const attendanceForm = useForm<AttendanceFormInput, unknown, AttendanceFormValues>({
     resolver: zodResolver(attendanceSchema),
     defaultValues: {
       workDate: today,
@@ -214,10 +234,18 @@ export function AttendancePage() {
   const breakForm = useForm<BreakFormValues>({
     resolver: zodResolver(breakSchema),
   })
-  const manualForm = useForm<ManualAttendanceFormValues>({
+  const editForm = useForm<AttendanceFormInput, unknown, AttendanceFormValues>({
+    resolver: zodResolver(attendanceSchema),
+  })
+  const manualForm = useForm<ManualAttendanceFormValues, unknown, z.output<typeof manualAttendanceSchema>>({
     resolver: zodResolver(manualAttendanceSchema),
     defaultValues: {
       workDate: today,
+      timeIn: '',
+      timeOut: '',
+      breakStart: '',
+      breakEnd: '',
+      remarks: '',
     },
   })
   const manualValues = useWatch({
@@ -225,6 +253,12 @@ export function AttendancePage() {
   })
   const manualRenderedMinutes =
     calculateManualRenderedMinutes(manualValues)
+  const manualDuplicateDate = Boolean(
+    manualValues.workDate &&
+      records.some(
+        (record) => record.workDate.slice(0, 10) === manualValues.workDate,
+      ),
+  )
 
   useEffect(() => {
     const interval = window.setInterval(() => setCurrentTime(new Date()), 1000)
@@ -329,7 +363,7 @@ export function AttendancePage() {
     }
   }
 
-  async function onManualCreate(values: ManualAttendanceFormValues) {
+  async function onManualCreate(values: z.output<typeof manualAttendanceSchema>) {
     if (!studentId) {
       return
     }
@@ -360,7 +394,14 @@ export function AttendancePage() {
       )
       setRecordsVersion((version) => version + 1)
       setShowAll(true)
-      manualForm.reset({ workDate: values.workDate })
+      manualForm.reset({
+        workDate: values.workDate,
+        timeIn: '',
+        timeOut: '',
+        breakStart: '',
+        breakEnd: '',
+        remarks: '',
+      })
       toast.success('Previous attendance saved')
     } catch (error) {
       toast.error(getErrorMessage(error))
@@ -382,16 +423,52 @@ export function AttendancePage() {
       }
       const created = await attendanceService.create(studentId, input)
       setRecords((current) =>
-        [...current, created].sort((a, b) =>
-          a.workDate.localeCompare(b.workDate),
+        [...current.filter((record) => record.id !== created.id), created].sort(
+          (a, b) => a.workDate.localeCompare(b.workDate),
         ),
       )
       setRecordsVersion((version) => version + 1)
       attendanceForm.reset({
         workDate: values.workDate,
         status: 'PRESENT',
+        timeIn: '',
+        timeOut: '',
+        remarks: '',
       })
       toast.success('Attendance record saved')
+    } catch (error) {
+      toast.error(getErrorMessage(error))
+    }
+  }
+
+  function startEditing(record: Attendance) {
+    setEditingId(record.id)
+    editForm.reset({
+      workDate: record.workDate.slice(0, 10),
+      status: record.status,
+      timeIn: record.timeIn ? formatTime(record.timeIn) : '',
+      timeOut: record.timeOut ? formatTime(record.timeOut) : '',
+      remarks: record.remarks ?? '',
+    })
+  }
+
+  async function onSaveEdit(id: string, values: AttendanceFormValues) {
+    try {
+      const updated = await attendanceService.update(id, {
+        workDate: values.workDate,
+        status: values.status,
+        timeIn: values.timeIn ?? null,
+        timeOut: values.timeOut ?? null,
+        remarks: values.remarks || null,
+      })
+      setRecords((current) =>
+        current
+          .map((record) => (record.id === id ? updated : record))
+          .sort((a, b) => a.workDate.localeCompare(b.workDate)),
+      )
+      setRecordsVersion((version) => version + 1)
+      setEditingId(null)
+      toast.success('Attendance record updated')
     } catch (error) {
       toast.error(getErrorMessage(error))
     }
@@ -600,6 +677,16 @@ export function AttendancePage() {
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
               {...manualForm.register('workDate')}
             />
+            {manualForm.formState.errors.workDate && (
+              <p className="mt-1 text-xs text-red-600">
+                {manualForm.formState.errors.workDate.message}
+              </p>
+            )}
+            {manualDuplicateDate && (
+              <p className="mt-1 text-xs text-amber-700">
+                An attendance record already exists for this date.
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="manualRemarks" className="text-sm font-medium">
@@ -610,6 +697,11 @@ export function AttendancePage() {
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
               {...manualForm.register('remarks')}
             />
+            {manualForm.formState.errors.remarks && (
+              <p className="mt-1 text-xs text-red-600">
+                {manualForm.formState.errors.remarks.message}
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="manualTimeIn" className="text-sm font-medium">
@@ -621,6 +713,11 @@ export function AttendancePage() {
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
               {...manualForm.register('timeIn')}
             />
+            {manualForm.formState.errors.timeIn && (
+              <p className="mt-1 text-xs text-red-600">
+                {manualForm.formState.errors.timeIn.message}
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="manualTimeOut" className="text-sm font-medium">
@@ -632,10 +729,15 @@ export function AttendancePage() {
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
               {...manualForm.register('timeOut')}
             />
+            {manualForm.formState.errors.timeOut && (
+              <p className="mt-1 text-xs text-red-600">
+                {manualForm.formState.errors.timeOut.message}
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="manualBreakStart" className="text-sm font-medium">
-              Break start
+              Break start (optional)
             </label>
             <input
               id="manualBreakStart"
@@ -643,10 +745,15 @@ export function AttendancePage() {
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
               {...manualForm.register('breakStart')}
             />
+            {manualForm.formState.errors.breakStart && (
+              <p className="mt-1 text-xs text-red-600">
+                {manualForm.formState.errors.breakStart.message}
+              </p>
+            )}
           </div>
           <div>
             <label htmlFor="manualBreakEnd" className="text-sm font-medium">
-              Break end
+              Break end (optional)
             </label>
             <input
               id="manualBreakEnd"
@@ -654,11 +761,16 @@ export function AttendancePage() {
               className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
               {...manualForm.register('breakEnd')}
             />
+            {manualForm.formState.errors.breakEnd && (
+              <p className="mt-1 text-xs text-red-600">
+                {manualForm.formState.errors.breakEnd.message}
+              </p>
+            )}
           </div>
           <div className="md:col-span-2 rounded-lg bg-slate-50 p-4">
             <p className="text-sm text-slate-600">Calculated rendered time</p>
             <p className="mt-1 text-xl font-bold text-blue-600">
-              {manualRenderedMinutes} minutes
+              {formatHoursAndMinutes(manualRenderedMinutes)}
             </p>
           </div>
           <div className="md:col-span-2">
@@ -677,83 +789,107 @@ export function AttendancePage() {
         </form>
       </section>
 
-      <form
-        className="mt-8 grid gap-4 rounded-xl border border-slate-200 bg-white p-6 shadow-sm md:grid-cols-2"
-        onSubmit={attendanceForm.handleSubmit(onCreate)}
-      >
-        <div>
-          <label htmlFor="workDate" className="text-sm font-medium">
-            Work date
-          </label>
-          <input
-            id="workDate"
-            type="date"
-            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-            {...attendanceForm.register('workDate')}
-          />
-        </div>
-        <div>
-          <label htmlFor="status" className="text-sm font-medium">
-            Status
-          </label>
-          <select
-            id="status"
-            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-            {...attendanceForm.register('status')}
-          >
-            <option value="PRESENT">Present</option>
-            <option value="ABSENT">Absent</option>
-            <option value="INCOMPLETE">Incomplete</option>
-            <option value="HOLIDAY">Holiday</option>
-            <option value="REST_DAY">Rest day</option>
-          </select>
-        </div>
-        <div>
-          <label htmlFor="timeIn" className="text-sm font-medium">
-            Time-in
-          </label>
-          <input
-            id="timeIn"
-            type="time"
-            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-            {...attendanceForm.register('timeIn')}
-          />
-        </div>
-        <div>
-          <label htmlFor="timeOut" className="text-sm font-medium">
-            Time-out
-          </label>
-          <input
-            id="timeOut"
-            type="time"
-            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-            {...attendanceForm.register('timeOut')}
-          />
-        </div>
-        <div className="md:col-span-2">
-          <label htmlFor="remarks" className="text-sm font-medium">
-            Remarks
-          </label>
-          <input
-            id="remarks"
-            className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
-            {...attendanceForm.register('remarks')}
-          />
-        </div>
-        <div className="md:col-span-2">
-          {attendanceForm.formState.errors.root && (
-            <p className="mb-3 text-sm text-red-600">
-              {attendanceForm.formState.errors.root.message}
-            </p>
-          )}
-          <button
-            type="submit"
-            className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
-          >
-            Save attendance
-          </button>
-        </div>
-      </form>
+      <section className="mt-8 rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+        <h2 className="text-lg font-semibold text-slate-950">
+          Record Attendance by Status
+        </h2>
+        <p className="mt-2 text-sm leading-6 text-slate-600">
+          Log an attendance record with a specific status (Present, Absent,
+          Incomplete, Holiday, or Rest day).
+        </p>
+        <form
+          className="mt-5 grid gap-4 md:grid-cols-2"
+          onSubmit={attendanceForm.handleSubmit(onCreate)}
+        >
+          <div>
+            <label htmlFor="workDate" className="text-sm font-medium">
+              Work date
+            </label>
+            <input
+              id="workDate"
+              type="date"
+              className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+              {...attendanceForm.register('workDate')}
+            />
+            {attendanceForm.formState.errors.workDate && (
+              <p className="mt-1 text-xs text-red-600">
+                {attendanceForm.formState.errors.workDate.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor="status" className="text-sm font-medium">
+              Status
+            </label>
+            <select
+              id="status"
+              className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+              {...attendanceForm.register('status')}
+            >
+              <option value="PRESENT">Present</option>
+              <option value="ABSENT">Absent</option>
+              <option value="INCOMPLETE">Incomplete</option>
+              <option value="HOLIDAY">Holiday</option>
+              <option value="REST_DAY">Rest day</option>
+            </select>
+          </div>
+          <div>
+            <label htmlFor="timeIn" className="text-sm font-medium">
+              Time-in
+            </label>
+            <input
+              id="timeIn"
+              type="time"
+              className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+              {...attendanceForm.register('timeIn')}
+            />
+            {attendanceForm.formState.errors.timeIn && (
+              <p className="mt-1 text-xs text-red-600">
+                {attendanceForm.formState.errors.timeIn.message}
+              </p>
+            )}
+          </div>
+          <div>
+            <label htmlFor="timeOut" className="text-sm font-medium">
+              Time-out
+            </label>
+            <input
+              id="timeOut"
+              type="time"
+              className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+              {...attendanceForm.register('timeOut')}
+            />
+            {attendanceForm.formState.errors.timeOut && (
+              <p className="mt-1 text-xs text-red-600">
+                {attendanceForm.formState.errors.timeOut.message}
+              </p>
+            )}
+          </div>
+          <div className="md:col-span-2">
+            <label htmlFor="remarks" className="text-sm font-medium">
+              Remarks
+            </label>
+            <input
+              id="remarks"
+              className="mt-2 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm"
+              {...attendanceForm.register('remarks')}
+            />
+          </div>
+          <div className="md:col-span-2">
+            {attendanceForm.formState.errors.root && (
+              <p className="mb-3 text-sm text-red-600">
+                {attendanceForm.formState.errors.root.message}
+              </p>
+            )}
+            <button
+              type="submit"
+              className="rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white"
+            >
+              Save attendance
+            </button>
+          </div>
+        </form>
+      </section>
 
       <section className="mt-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
@@ -793,14 +929,116 @@ export function AttendancePage() {
                     {sourceLabel(record.source)}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  className="text-sm font-medium text-red-600"
-                  onClick={() => void onDelete(record.id)}
-                >
-                  Delete
-                </button>
+                <div className="flex items-center gap-4">
+                  <button
+                    type="button"
+                    className="text-sm font-medium text-blue-600"
+                    onClick={() =>
+                      editingId === record.id
+                        ? setEditingId(null)
+                        : startEditing(record)
+                    }
+                  >
+                    {editingId === record.id ? 'Cancel' : 'Edit'}
+                  </button>
+                  <button
+                    type="button"
+                    className="text-sm font-medium text-red-600"
+                    onClick={() => void onDelete(record.id)}
+                  >
+                    Delete
+                  </button>
+                </div>
               </div>
+
+              {editingId === record.id && (
+                <form
+                  className="mt-4 grid gap-3 rounded-lg bg-slate-50 p-4 sm:grid-cols-2"
+                  onSubmit={editForm.handleSubmit((values) =>
+                    onSaveEdit(record.id, values),
+                  )}
+                >
+                  <div>
+                    <label className="text-xs font-medium text-slate-600">
+                      Date
+                    </label>
+                    <input
+                      type="date"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      {...editForm.register('workDate')}
+                    />
+                    {editForm.formState.errors.workDate && (
+                      <p className="mt-1 text-xs text-red-600">
+                        {editForm.formState.errors.workDate.message}
+                      </p>
+                    )}
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-slate-600">
+                      Status
+                    </label>
+                    <select
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      {...editForm.register('status')}
+                    >
+                      <option value="PRESENT">Present</option>
+                      <option value="ABSENT">Absent</option>
+                      <option value="INCOMPLETE">Incomplete</option>
+                      <option value="HOLIDAY">Holiday</option>
+                      <option value="REST_DAY">Rest day</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-slate-600">
+                      Time-in
+                    </label>
+                    <input
+                      type="time"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      {...editForm.register('timeIn')}
+                    />
+                  </div>
+                  <div>
+                    <label className="text-xs font-medium text-slate-600">
+                      Time-out
+                    </label>
+                    <input
+                      type="time"
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      {...editForm.register('timeOut')}
+                    />
+                    {editForm.formState.errors.timeOut && (
+                      <p className="mt-1 text-xs text-red-600">
+                        {editForm.formState.errors.timeOut.message}
+                      </p>
+                    )}
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="text-xs font-medium text-slate-600">
+                      Remarks
+                    </label>
+                    <input
+                      className="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm"
+                      {...editForm.register('remarks')}
+                    />
+                  </div>
+                  <div className="flex gap-2 sm:col-span-2">
+                    <button
+                      type="submit"
+                      className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-semibold text-white"
+                    >
+                      Save changes
+                    </button>
+                    <button
+                      type="button"
+                      className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-sm font-medium text-slate-700"
+                      onClick={() => setEditingId(null)}
+                    >
+                      Cancel
+                    </button>
+                  </div>
+                </form>
+              )}
 
               <div className="mt-4 border-t border-slate-100 pt-4">
                 <div className="flex items-center justify-between">

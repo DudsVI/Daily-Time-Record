@@ -573,6 +573,20 @@ export const attendanceService = {
       (total, record) => total + record.durationMinutes,
       0,
     );
+    if (
+      status === "PRESENT" &&
+      current.breaks.some((record) => record.breakEnd === null)
+    ) {
+      throw new AppError(
+        400,
+        "End or remove the active break before completing this record",
+      );
+    }
+
+    if (timeIn && timeOut && timeOut <= timeIn) {
+      throw new AppError(400, "Time-out must be later than time-in");
+    }
+
     const renderedMinutes = calculateRenderedMinutes(
       status,
       timeIn,
@@ -593,6 +607,13 @@ export const attendanceService = {
         remarks:
           input.remarks === undefined ? undefined : input.remarks,
         renderedMinutes,
+      },
+      include: {
+        breaks: {
+          orderBy: {
+            breakStart: "asc",
+          },
+        },
       },
     });
   },

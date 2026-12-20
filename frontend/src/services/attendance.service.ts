@@ -73,6 +73,20 @@ export const attendanceService = {
     return response.data
   },
 
+  async update(
+    id: string,
+    input: {
+      workDate?: string
+      timeIn?: string | null
+      timeOut?: string | null
+      status?: AttendanceStatus
+      remarks?: string | null
+    },
+  ): Promise<Attendance> {
+    const response = await api.patch<Attendance>(`/attendance/${id}`, input)
+    return response.data
+  },
+
   async importOcr(
     studentId: string,
     rows: OcrRow[],
