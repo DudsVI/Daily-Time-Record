@@ -1,4 +1,6 @@
+import axios from 'axios'
 import { useEffect } from 'react'
+import { toast } from 'sonner'
 import { api } from '../services/api'
 import { supabase } from '../lib/supabase'
 import { useAppStore } from '../store/useAppStore'
@@ -17,8 +19,21 @@ function syncCurrentUser() {
         useAppStore.getState().clearStudent()
       }
     })
-    .catch(() => {
+    .catch(async (error: unknown) => {
       useAppStore.getState().clearStudent()
+
+      if (
+        axios.isAxiosError(error) &&
+        (error.response?.status === 401 || error.response?.status === 403)
+      ) {
+        await supabase.auth.signOut()
+        useAuthStore.getState().setSession(null)
+        toast.error(
+          error.response?.status === 403
+            ? 'This account is not authorized'
+            : 'Session expired. Please sign in again.',
+        )
+      }
     })
 }
 
