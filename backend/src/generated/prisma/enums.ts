@@ -18,3 +18,12 @@ export const AttendanceStatus = {
 } as const
 
 export type AttendanceStatus = (typeof AttendanceStatus)[keyof typeof AttendanceStatus]
+
+
+export const AttendanceSource = {
+  ONLINE: 'ONLINE',
+  MANUAL: 'MANUAL',
+  OCR_IMPORT: 'OCR_IMPORT'
+} as const
+
+export type AttendanceSource = (typeof AttendanceSource)[keyof typeof AttendanceSource]

@@ -5,6 +5,8 @@ export type AttendanceStatus =
   | 'HOLIDAY'
   | 'REST_DAY'
 
+export type AttendanceSource = 'ONLINE' | 'MANUAL' | 'OCR_IMPORT'
+
 export type BreakRecord = {
   id: string
   attendanceId: string
@@ -22,5 +24,6 @@ export type Attendance = {
   status: AttendanceStatus
   renderedMinutes: number
   remarks: string | null
+  source: AttendanceSource
   breaks: BreakRecord[]
 }

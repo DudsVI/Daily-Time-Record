@@ -139,6 +139,7 @@ export const AttendanceScalarFieldEnum = {
   status: 'status',
   renderedMinutes: 'renderedMinutes',
   remarks: 'remarks',
+  source: 'source',
   userId: 'userId',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'

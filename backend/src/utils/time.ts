@@ -4,8 +4,8 @@ export function parseTimeToMinutes(value: string): number {
 }
 
 export function timeToDate(value: string): Date {
-  const [hours, minutes] = value.split(":").map(Number);
-  return new Date(Date.UTC(1970, 0, 1, hours, minutes));
+  const [hours, minutes, seconds = 0] = value.split(":").map(Number);
+  return new Date(Date.UTC(1970, 0, 1, hours, minutes, seconds));
 }
 
 export function dateToMinutes(value: Date): number {

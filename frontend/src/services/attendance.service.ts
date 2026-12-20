@@ -1,6 +1,7 @@
 import { api } from './api'
 import type {
   Attendance,
+  AttendanceSource,
   AttendanceStatus,
   BreakRecord,
 } from '../types/attendance'
@@ -11,6 +12,8 @@ export type AttendanceInput = {
   timeOut?: string
   status: AttendanceStatus
   remarks?: string
+  source?: AttendanceSource
+  breaks?: BreakInput[]
 }
 
 export type BreakInput = {
@@ -18,14 +21,33 @@ export type BreakInput = {
   breakEnd: string
 }
 
+export type QuickActionResult = {
+  attendance: Attendance
+  changed: boolean
+}
+
 export const attendanceService = {
+  async quickAction(
+    action: 'TIME_IN' | 'TIME_OUT',
+  ): Promise<QuickActionResult> {
+    const response = await api.post<QuickActionResult>(
+      '/attendance/quick-action',
+      { action },
+    )
+    return response.data
+  },
+
   async findMany(
     studentId: string,
-    from: string,
-    to: string,
+    from?: string,
+    to?: string,
   ): Promise<Attendance[]> {
     const response = await api.get<Attendance[]>('/attendance', {
-      params: { studentId, from, to },
+      params: {
+        studentId,
+        ...(from ? { from } : {}),
+        ...(to ? { to } : {}),
+      },
     })
     return response.data
   },

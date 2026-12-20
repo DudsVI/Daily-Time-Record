@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import type {
   AttendanceCreateInput,
+  AttendanceQuickActionInput,
   AttendanceQueryInput,
   AttendanceUpdateInput,
 } from "../schemas/attendance.schema.js";
@@ -9,6 +10,23 @@ import { getAuthUserId } from "../utils/auth.js";
 import { getStringParam } from "../utils/request.js";
 
 export const attendanceController = {
+  async quickAction(
+    request: Request,
+    response: Response,
+    next: NextFunction,
+  ): Promise<void> {
+    try {
+      const userId = getAuthUserId(request);
+      const result = await attendanceService.quickAction(
+        request.body as AttendanceQuickActionInput,
+        userId,
+      );
+      response.status(200).json(result);
+    } catch (error) {
+      next(error);
+    }
+  },
+
   async create(
     request: Request,
     response: Response,

@@ -1,13 +1,17 @@
 import { prisma } from "../lib/prisma.js";
 import type {
   AttendanceCreateInput,
+  AttendanceQuickActionInput,
   AttendanceQueryInput,
   AttendanceUpdateInput,
 } from "../schemas/attendance.schema.js";
 import { AppError } from "../utils/app-error.js";
+import { getCurrentLocalDateTime } from "../utils/current-time.js";
+import { env } from "../config/env.js";
 import {
   dateOnlyToDate,
   dateToMinutes,
+  parseTimeToMinutes,
   timeToDate,
 } from "../utils/time.js";
 
@@ -51,24 +55,60 @@ export const attendanceService = {
 
     const timeIn = input.timeIn ? timeToDate(input.timeIn) : null;
     const timeOut = input.timeOut ? timeToDate(input.timeOut) : null;
+    const breakMinutes =
+      input.breaks?.reduce(
+        (total, breakRecord) =>
+          total +
+          parseTimeToMinutes(breakRecord.breakEnd) -
+          parseTimeToMinutes(breakRecord.breakStart),
+        0,
+      ) ?? 0;
     const renderedMinutes = calculateRenderedMinutes(
       input.status,
       timeIn,
       timeOut,
-      0,
+      breakMinutes,
     );
 
-    return prisma.attendance.create({
-      data: {
-        studentId: student.id,
-        userId,
-        workDate: dateOnlyToDate(input.workDate),
-        timeIn,
-        timeOut,
-        status: input.status,
-        remarks: input.remarks,
-        renderedMinutes,
-      },
+    return prisma.$transaction(async (transaction) => {
+      const attendance = await transaction.attendance.create({
+        data: {
+          studentId: student.id,
+          userId,
+          workDate: dateOnlyToDate(input.workDate),
+          timeIn,
+          timeOut,
+          status: input.status,
+          remarks: input.remarks,
+          source: input.source,
+          renderedMinutes,
+        },
+      });
+
+      if (input.breaks?.length) {
+        await transaction.breakRecord.createMany({
+          data: input.breaks.map((breakRecord) => ({
+            attendanceId: attendance.id,
+            userId,
+            breakStart: timeToDate(breakRecord.breakStart),
+            breakEnd: timeToDate(breakRecord.breakEnd),
+            durationMinutes:
+              parseTimeToMinutes(breakRecord.breakEnd) -
+              parseTimeToMinutes(breakRecord.breakStart),
+          })),
+        });
+      }
+
+      return transaction.attendance.findUniqueOrThrow({
+        where: { id: attendance.id },
+        include: {
+          breaks: {
+            orderBy: {
+              breakStart: "asc",
+            },
+          },
+        },
+      });
     });
   },
 
@@ -123,6 +163,130 @@ export const attendanceService = {
     }
 
     return attendance;
+  },
+
+  async quickAction(
+    input: AttendanceQuickActionInput,
+    userId: string,
+  ) {
+    const student = await prisma.student.findUnique({
+      where: { userId },
+    });
+
+    if (!student) {
+      throw new AppError(404, "Student profile not found");
+    }
+
+    const current = getCurrentLocalDateTime(env.TIME_ZONE);
+    const workDate = dateOnlyToDate(current.workDate);
+    const existing = await prisma.attendance.findFirst({
+      where: {
+        userId,
+        workDate,
+      },
+      include: {
+        breaks: true,
+      },
+    });
+
+    if (input.action === "TIME_IN") {
+      if (existing?.timeIn) {
+        return {
+          attendance: existing,
+          changed: false,
+        };
+      }
+
+      if (existing) {
+        if (existing.status !== "INCOMPLETE") {
+          throw new AppError(
+            409,
+            "This date already has a completed attendance record",
+          );
+        }
+
+        const attendance = await prisma.attendance.update({
+          where: { id: existing.id },
+          data: {
+            timeIn: timeToDate(current.time),
+            status: "INCOMPLETE",
+            source: "ONLINE",
+            renderedMinutes: 0,
+          },
+          include: {
+            breaks: true,
+          },
+        });
+
+        return {
+          attendance,
+          changed: true,
+        };
+      }
+
+      const attendance = await prisma.attendance.create({
+        data: {
+          studentId: student.id,
+          userId,
+          workDate,
+          timeIn: timeToDate(current.time),
+          timeOut: null,
+          status: "INCOMPLETE",
+          source: "ONLINE",
+          renderedMinutes: 0,
+        },
+        include: {
+          breaks: true,
+        },
+      });
+
+      return {
+        attendance,
+        changed: true,
+      };
+    }
+
+    if (!existing?.timeIn) {
+      throw new AppError(
+        400,
+        "Record Time In before recording Time Out",
+      );
+    }
+
+    if (existing.timeOut) {
+      return {
+        attendance: existing,
+        changed: false,
+      };
+    }
+
+    const timeOut = timeToDate(current.time);
+    const breakMinutes = existing.breaks.reduce(
+      (total, record) => total + record.durationMinutes,
+      0,
+    );
+    const renderedMinutes = calculateRenderedMinutes(
+      "PRESENT",
+      existing.timeIn,
+      timeOut,
+      breakMinutes,
+    );
+    const attendance = await prisma.attendance.update({
+      where: { id: existing.id },
+      data: {
+        timeOut,
+        status: "PRESENT",
+        renderedMinutes,
+      },
+      include: {
+        breaks: true,
+      },
+    });
+
+    return {
+      attendance,
+      changed: true,
+    };
   },
 
   async update(

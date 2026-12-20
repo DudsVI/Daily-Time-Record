@@ -19,6 +19,15 @@ enum AttendanceStatus {
   @@schema("public")
 }
 
+enum AttendanceSource {
+  ONLINE
+  MANUAL
+  OCR_IMPORT
+
+  @@map("attendance_source")
+  @@schema("public")
+}
+
 model AppUser {
   id          String       @id @db.Uuid
   email       String       @unique
@@ -96,6 +105,7 @@ model Attendance {
   status          AttendanceStatus
   renderedMinutes Int               @default(0) @map("rendered_minutes")
   remarks         String?
+  source          AttendanceSource  @default(ONLINE)
   userId          String            @map("user_id") @db.Uuid
   createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
   updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)

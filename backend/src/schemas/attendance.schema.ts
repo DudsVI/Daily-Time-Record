@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { breakCreateSchema } from "./break-record.schema.js";
 import { parseTimeToMinutes } from "../utils/time.js";
 
 const timeSchema = z
@@ -13,12 +14,20 @@ const attendanceStatusSchema = z.enum([
   "REST_DAY",
 ]);
 
+const attendanceSourceSchema = z.enum([
+  "ONLINE",
+  "MANUAL",
+  "OCR_IMPORT",
+]);
+
 const attendanceFields = {
   workDate: z.iso.date(),
   timeIn: timeSchema.nullable().optional(),
   timeOut: timeSchema.nullable().optional(),
   status: attendanceStatusSchema,
   remarks: z.string().trim().max(500).nullable().optional(),
+  source: attendanceSourceSchema.default("ONLINE"),
+  breaks: z.array(breakCreateSchema).optional(),
 };
 
 export const attendanceCreateSchema = z
@@ -49,6 +58,48 @@ export const attendanceCreateSchema = z
         });
       }
     }
+
+    if (value.breaks?.length && value.status !== "PRESENT") {
+      context.addIssue({
+        code: "custom",
+        message: "Breaks require a PRESENT attendance record",
+      });
+    }
+
+    if (value.breaks?.length && value.timeIn && value.timeOut) {
+      const sortedBreaks = [...value.breaks].sort(
+        (left, right) =>
+          parseTimeToMinutes(left.breakStart) -
+          parseTimeToMinutes(right.breakStart),
+      );
+      let previousEnd = -1;
+
+      for (const breakRecord of sortedBreaks) {
+        const breakStart = parseTimeToMinutes(breakRecord.breakStart);
+        const breakEnd = parseTimeToMinutes(breakRecord.breakEnd);
+
+        if (
+          breakStart < parseTimeToMinutes(value.timeIn) ||
+          breakEnd > parseTimeToMinutes(value.timeOut)
+        ) {
+          context.addIssue({
+            code: "custom",
+            message: "Break must fit within attendance time",
+          });
+          break;
+        }
+
+        if (breakStart < previousEnd) {
+          context.addIssue({
+            code: "custom",
+            message: "Break times cannot overlap",
+          });
+          break;
+        }
+
+        previousEnd = breakEnd;
+      }
+    }
   });
 
 export const attendanceUpdateSchema = z
@@ -68,6 +119,12 @@ export const attendanceUpdateSchema = z
 export const attendanceIdSchema = z.object({
   id: z.uuid(),
 });
+
+export const attendanceQuickActionSchema = z
+  .object({
+    action: z.enum(["TIME_IN", "TIME_OUT"]),
+  })
+  .strict();
 
 export const attendanceQuerySchema = z
   .object({
@@ -89,3 +146,6 @@ export const attendanceQuerySchema = z
 export type AttendanceCreateInput = z.infer<typeof attendanceCreateSchema>;
 export type AttendanceUpdateInput = z.infer<typeof attendanceUpdateSchema>;
 export type AttendanceQueryInput = z.infer<typeof attendanceQuerySchema>;
+export type AttendanceQuickActionInput = z.infer<
+  typeof attendanceQuickActionSchema
+>;

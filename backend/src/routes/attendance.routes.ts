@@ -8,12 +8,18 @@ import {
 import {
   attendanceCreateSchema,
   attendanceIdSchema,
+  attendanceQuickActionSchema,
   attendanceQuerySchema,
   attendanceUpdateSchema,
 } from "../schemas/attendance.schema.js";
 
 export const attendanceRouter = Router();
 
+attendanceRouter.post(
+  "/quick-action",
+  validateBody(attendanceQuickActionSchema),
+  attendanceController.quickAction,
+);
 attendanceRouter.post(
   "/",
   validateBody(attendanceCreateSchema),
