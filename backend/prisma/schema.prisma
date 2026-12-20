@@ -1,0 +1,104 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  INCOMPLETE
+  HOLIDAY
+  REST_DAY
+
+  @@map("attendance_status")
+}
+
+model Student {
+  id              String       @id @default(uuid()) @db.Uuid
+  fullName        String       @map("full_name")
+  studentNumber   String       @unique @map("student_number")
+  courseSection   String       @map("course_section")
+  schoolName      String       @map("school_name")
+  requiredOjtHours Int         @map("required_ojt_hours")
+  createdAt       DateTime     @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime     @updatedAt @map("updated_at") @db.Timestamptz(6)
+  company         Company?
+  attendance      Attendance[]
+  reports         DtrReport[]
+
+  @@map("students")
+}
+
+model Company {
+  id             String   @id @default(uuid()) @db.Uuid
+  studentId      String   @unique @map("student_id") @db.Uuid
+  companyName    String   @map("company_name")
+  department     String
+  supervisorName String   @map("supervisor_name")
+  createdAt      DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt      DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student        Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@map("companies")
+}
+
+model Attendance {
+  id              String            @id @default(uuid()) @db.Uuid
+  studentId       String            @map("student_id") @db.Uuid
+  workDate        DateTime          @map("work_date") @db.Date
+  timeIn          DateTime?         @map("time_in") @db.Time(6)
+  timeOut         DateTime?         @map("time_out") @db.Time(6)
+  status          AttendanceStatus
+  renderedMinutes Int               @default(0) @map("rendered_minutes")
+  remarks         String?
+  createdAt       DateTime          @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt       DateTime          @updatedAt @map("updated_at") @db.Timestamptz(6)
+  student         Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  breaks          BreakRecord[]
+
+  @@unique([studentId, workDate])
+  @@map("attendance")
+}
+
+model BreakRecord {
+  id              String     @id @default(uuid()) @db.Uuid
+  attendanceId    String     @map("attendance_id") @db.Uuid
+  breakStart      DateTime   @map("break_start") @db.Time(6)
+  breakEnd        DateTime   @map("break_end") @db.Time(6)
+  durationMinutes Int        @map("duration_minutes")
+  attendance      Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+
+  @@map("break_records")
+}
+
+model DtrReport {
+  id                    String   @id @default(uuid()) @db.Uuid
+  studentId             String   @map("student_id") @db.Uuid
+  month                 Int
+  year                  Int
+  reportingPeriodStart  DateTime @map("reporting_period_start") @db.Date
+  reportingPeriodEnd    DateTime @map("reporting_period_end") @db.Date
+  totalRenderedMinutes  Int      @map("total_rendered_minutes")
+  reportSnapshot        Json     @map("report_snapshot") @db.JsonB
+  generatedAt           DateTime @default(now()) @map("generated_at") @db.Timestamptz(6)
+  student               Student  @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, month, year])
+  @@map("dtr_reports")
+}
+
+model SystemSettings {
+  id                String   @id @default("00000000-0000-0000-0000-000000000001") @db.Uuid
+  requiredOjtHours  Int      @map("required_ojt_hours")
+  certificationText String   @map("certification_text")
+  paperSize         String   @default("A4") @map("paper_size")
+  weeklyStartDay    Int      @default(1) @map("weekly_start_day")
+  createdAt         DateTime @default(now()) @map("created_at") @db.Timestamptz(6)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.Timestamptz(6)
+
+  @@map("system_settings")
+}
