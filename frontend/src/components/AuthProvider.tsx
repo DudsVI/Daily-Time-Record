@@ -68,7 +68,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
     const {
       data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
+    } = supabase.auth.onAuthStateChange((event, session) => {
+      // On sign-out or account switch, clear persisted state immediately so
+      // the previous user's studentId is never sent with the new session.
+      if (event === 'SIGNED_OUT' || event === 'USER_UPDATED') {
+        useAppStore.getState().clearStudent()
+      }
+
       setSession(session)
 
       if (session) {
