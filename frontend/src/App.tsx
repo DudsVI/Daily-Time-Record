@@ -3,6 +3,7 @@ import { Toaster } from 'sonner'
 import { AuthProvider } from './components/AuthProvider'
 import { RequireAuth } from './components/RequireAuth'
 import { AttendancePage } from './pages/AttendancePage'
+import { AuthCallbackPage } from './pages/AuthCallbackPage'
 import { DashboardLayout } from './components/DashboardLayout'
 import { HistoryPage } from './pages/HistoryPage'
 import { LoginPage } from './pages/LoginPage'
@@ -20,6 +21,7 @@ function App() {
       <BrowserRouter>
         <Routes>
           <Route path="/login" element={<LoginPage />} />
+          <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route element={<RequireAuth />}>
             <Route element={<DashboardLayout />}>
           <Route index element={<DashboardPage />} />
